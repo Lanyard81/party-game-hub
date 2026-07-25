@@ -1,0 +1,56 @@
+/* Each theme sets the CSS custom properties neumorphism.css builds on.
+   Shadow tints are derived from the brief's base colour so the soft-UI
+   shadows read as "the same colour, lighter/darker" rather than grey. */
+
+:root,
+[data-theme="playful"] {
+  --bg: #4f46e5;
+  --shadow-light: #6c63f5;
+  --shadow-dark: #3730a3;
+  --accent: #f59e0b;
+  --accent-text: #1f1300;
+  --text: #ffffff;
+  --text-secondary: #e0e7ff;
+  --success: #34d399;
+  --danger: #f87171;
+  --radius: 20px;
+}
+
+[data-theme="sleek"] {
+  --bg: #0f172a;
+  --shadow-light: #1e293b;
+  --shadow-dark: #020617;
+  --accent: #14b8a6;
+  --accent-text: #04201c;
+  --text: #ffffff;
+  --text-secondary: #94a3b8;
+  --success: #34d399;
+  --danger: #f87171;
+  --radius: 16px;
+}
+
+[data-theme="pop"] {
+  --bg: #581c87;
+  --shadow-light: #7128a8;
+  --shadow-dark: #3b1259;
+  --accent: #ec4899;
+  --accent-text: #2b0016;
+  --text: #ffffff;
+  --text-secondary: #e9d5ff;
+  --success: #facc15;
+  --danger: #f87171;
+  --radius: 24px;
+}
+
+[data-theme="smart"] {
+  --bg: #1e3a8a;
+  --shadow-light: #2c4fae;
+  --shadow-dark: #142766;
+  --accent: #34d399;
+  --accent-text: #041f12;
+  --text: #ffffff;
+  --text-secondary: #bfdbfe;
+  --success: #34d399;
+  --danger: #f87171;
+  --radius: 14px;
+}
