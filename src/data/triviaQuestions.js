@@ -343,6 +343,241 @@ export const TRIVIA_BANK = {
   ],
 };
 
+// World / General trivia pack — 8 categories x 25 = 200 questions, written
+// to be playable by a trivia audience anywhere, not skewed to one country.
+
+export const WORLD_CATEGORIES = [
+  "General Knowledge",
+  "Pop Culture",
+  "Science & Nature",
+  "World History",
+  "Geography",
+  "Sport",
+  "Food & Drink",
+  "Movies & TV",
+];
+
+export const WORLD_MAX_QUESTIONS_PER_CATEGORY = 25;
+
+export const WORLD_TRIVIA_BANK = {
+  "General Knowledge": [
+    q("What is the capital of Italy?", ["Rome", "Milan", "Naples", "Venice"], 0),
+    q("Which planet is famous for its prominent ring system?", ["Mars", "Saturn", "Venus", "Mercury"], 1),
+    q("Which continent is the coldest and driest on Earth?", ["Africa", "Antarctica", "Asia", "South America"], 1),
+    q("How many colours are traditionally said to be in a rainbow?", ["5", "6", "7", "8"], 2),
+    q("What is the national language of Brazil?", ["Spanish", "Portuguese", "French", "English"], 1),
+    q("Which is the smallest continent by land area?", ["Europe", "Australia", "Antarctica", "South America"], 1),
+    q("What is the chemical symbol for sodium?", ["So", "Na", "Sd", "S"], 1),
+    q("Which musical instrument typically has 88 keys?", ["Guitar", "Piano", "Violin", "Flute"], 1),
+    q("What is the currency used by most of the European Union?", ["Franc", "Euro", "Pound", "Lira"], 1),
+    q("How many sides does an octagon have?", ["6", "7", "8", "9"], 2),
+    q("What do you call a word that reads the same backwards as forwards?", ["Anagram", "Palindrome", "Synonym", "Acronym"], 1),
+    q("Which vitamin does the body produce when skin is exposed to sunlight?", ["Vitamin A", "Vitamin C", "Vitamin D", "Vitamin K"], 2),
+    q("What is the largest planet in our solar system?", ["Earth", "Saturn", "Jupiter", "Neptune"], 2),
+    q("How many minutes are there in a full 24-hour day?", ["1440", "1240", "1300", "1200"], 0),
+    q("Which shape has four equal sides and four right angles?", ["Rectangle", "Square", "Rhombus", "Trapezoid"], 1),
+    q("What is the main ingredient in traditional bread?", ["Flour", "Sugar", "Rice", "Corn"], 0),
+    q("Which language has the most native speakers worldwide?", ["English", "Mandarin Chinese", "Spanish", "Hindi"], 1),
+    q("What is the freezing point of water in Fahrenheit?", ["0°F", "32°F", "100°F", "212°F"], 1),
+    q("How many players are needed for a standard game of chess?", ["1", "2", "3", "4"], 1),
+    q("Which is the largest internal organ in the human body?", ["Skin", "Liver", "Lungs", "Brain"], 1),
+    q("Which metal is most commonly used to make coins?", ["Gold", "Copper", "Platinum", "Silver"], 1),
+    q("What do you call a two-dimensional shape with five sides?", ["Hexagon", "Pentagon", "Heptagon", "Octagon"], 1),
+    q("Roughly how many bones are in a shark's skeleton, which is made of cartilage?", ["0", "50", "100", "206"], 0),
+    q("Which language is the world's most widely spoken second language?", ["English", "French", "Spanish", "Mandarin"], 0),
+    q("Which ocean is the smallest by area?", ["Atlantic", "Indian", "Arctic", "Pacific"], 2),
+  ],
+  "Pop Culture": [
+    q("Which social media platform's logo is a camera icon, known for photo and video sharing?", ["Instagram", "Facebook", "LinkedIn", "Twitter"], 0),
+    q("Which singer is known as the 'Queen of Pop'?", ["Madonna", "Britney Spears", "Cher", "Lady Gaga"], 0),
+    q("Which band released the album 'Abbey Road'?", ["The Rolling Stones", "The Beatles", "Led Zeppelin", "Pink Floyd"], 1),
+    q("What is the name of the fictional wizarding school in Harry Potter?", ["Hogwarts", "Hogsmeade", "Durmstrang", "Beauxbatons"], 0),
+    q("Which streaming service is known for its red 'N' logo?", ["Netflix", "Hulu", "Disney+", "Amazon"], 0),
+    q("Who played the lead male role in 'Titanic' (1997) alongside Kate Winslet?", ["Brad Pitt", "Leonardo DiCaprio", "Tom Cruise", "Matt Damon"], 1),
+    q("Which singer released the song 'Shape of You'?", ["Ed Sheeran", "Justin Bieber", "Shawn Mendes", "Sam Smith"], 0),
+    q("What is the name of Mickey Mouse's pet dog?", ["Pluto", "Goofy", "Max", "Rex"], 0),
+    q("Which animated film features the song 'Let It Go'?", ["Tangled", "Frozen", "Moana", "Encanto"], 1),
+    q("What colour is the ogre Shrek?", ["Green", "Blue", "Purple", "Yellow"], 0),
+    q("Which musician is known as 'The King of Rock and Roll'?", ["Elvis Presley", "Chuck Berry", "Little Richard", "Jerry Lee Lewis"], 0),
+    q("What is the name of the fictional continent where most of 'Game of Thrones' is set?", ["Westeros", "Essos", "Narnia", "Middle-earth"], 0),
+    q("Which social platform was originally known for 140-character posts?", ["Twitter (X)", "Facebook", "Instagram", "TikTok"], 0),
+    q("Who directed the film 'Jurassic Park'?", ["Steven Spielberg", "George Lucas", "James Cameron", "Ridley Scott"], 0),
+    q("Which boy band was Justin Timberlake originally part of?", ["NSYNC", "Backstreet Boys", "Boyz II Men", "New Kids on the Block"], 0),
+    q("Which superhero is known as the 'Man of Steel'?", ["Batman", "Superman", "Iron Man", "Thor"], 1),
+    q("What is the name of the villainous lion in 'The Lion King'?", ["Scar", "Mufasa", "Zazu", "Simba"], 0),
+    q("Which app popularised short dance and music video clips with viral trends?", ["TikTok", "LinkedIn", "Pinterest", "Reddit"], 0),
+    q("Who wrote the 'A Song of Ice and Fire' novels that 'Game of Thrones' is based on?", ["George R.R. Martin", "J.R.R. Tolkien", "Terry Pratchett", "Stephen King"], 0),
+    q("What is the name of the fictional boy who never grows up?", ["Peter Pan", "Pinocchio", "Aladdin", "Puck"], 0),
+    q("Which musician fronted the band Nirvana?", ["Kurt Cobain", "Dave Grohl", "Eddie Vedder", "Chris Cornell"], 0),
+    q("Which animation studio produced the 'Toy Story' films?", ["Pixar", "DreamWorks", "Illumination", "Warner Bros"], 0),
+    q("Which reality talent show is known for its judges and a 'golden buzzer'?", ["America's Got Talent", "American Idol", "The Voice", "X Factor"], 0),
+    q("Who voiced the Genie in the original animated 'Aladdin' (1992)?", ["Robin Williams", "Will Smith", "Jim Carrey", "Eddie Murphy"], 0),
+    q("Which pop star's real name is Stefani Germanotta?", ["Lady Gaga", "Katy Perry", "Miley Cyrus", "Rihanna"], 0),
+  ],
+  "Science & Nature": [
+    q("What is the chemical symbol for oxygen?", ["O", "Ox", "O2", "Og"], 0),
+    q("Which planet is known for its Great Red Spot?", ["Jupiter", "Mars", "Saturn", "Neptune"], 0),
+    q("What is the process by which a caterpillar becomes a butterfly called?", ["Metamorphosis", "Photosynthesis", "Pollination", "Germination"], 0),
+    q("Which gas makes up about 21% of Earth's atmosphere?", ["Nitrogen", "Oxygen", "Carbon dioxide", "Argon"], 1),
+    q("What is the largest bone in the human body?", ["Femur", "Tibia", "Fibula", "Humerus"], 0),
+    q("Which animal is traditionally known as the 'King of the Jungle'?", ["Tiger", "Lion", "Elephant", "Gorilla"], 1),
+    q("What is the scientific study of stars and space called?", ["Biology", "Astronomy", "Geology", "Meteorology"], 1),
+    q("How many teeth does a typical adult human have?", ["28", "30", "32", "34"], 2),
+    q("Which is the fastest land animal on Earth?", ["Cheetah", "Lion", "Gazelle", "Horse"], 0),
+    q("What is the primary gas found in the Sun?", ["Hydrogen", "Helium", "Oxygen", "Nitrogen"], 0),
+    q("What term describes an animal that eats both plants and meat?", ["Herbivore", "Carnivore", "Omnivore", "Insectivore"], 2),
+    q("Which organs filter waste products out of the blood?", ["Liver", "Kidneys", "Heart", "Lungs"], 1),
+    q("Roughly what is the speed of light, in kilometres per second?", ["300,000", "150,000", "500,000", "1,000,000"], 0),
+    q("Which planet is closest to the Sun?", ["Mercury", "Venus", "Earth", "Mars"], 0),
+    q("What is the term for liquid water turning directly into water vapour?", ["Evaporation", "Condensation", "Sublimation", "Precipitation"], 0),
+    q("How many chromosomes do humans typically have?", ["42", "44", "46", "48"], 2),
+    q("Which sea creature typically has eight arms?", ["Squid", "Octopus", "Jellyfish", "Starfish"], 1),
+    q("What is the chemical symbol for iron?", ["Ir", "Fe", "In", "I"], 1),
+    q("Which layer of the Earth do humans live on the surface of?", ["Crust", "Mantle", "Outer core", "Inner core"], 0),
+    q("What is the tallest land animal in the world?", ["Elephant", "Giraffe", "Camel", "Horse"], 1),
+    q("Which blood type is known as the 'universal donor'?", ["A", "B", "AB", "O negative"], 3),
+    q("What is the main source of energy driving Earth's climate system?", ["The Sun", "The Moon", "Volcanoes", "Wind"], 0),
+    q("Roughly how many hearts does an earthworm have?", ["1", "3", "5", "10"], 2),
+    q("A deficiency in which vitamin causes the disease scurvy?", ["Vitamin A", "Vitamin B12", "Vitamin C", "Vitamin D"], 2),
+    q("Which natural phenomenon is measured using the Richter scale?", ["Earthquakes", "Hurricanes", "Tornadoes", "Volcanic eruptions"], 0),
+  ],
+  "World History": [
+    q("Who was the first female Pharaoh of Egypt to rule in her own right?", ["Nefertiti", "Hatshepsut", "Cleopatra", "Isis"], 1),
+    q("Which empire, centred in the Andes, was known for its extensive road network?", ["Roman Empire", "Inca Empire", "Aztec Empire", "Ottoman Empire"], 1),
+    q("In what year did the French Revolution begin?", ["1776", "1789", "1804", "1812"], 1),
+    q("Who led India's non-violent independence movement against British rule?", ["Mahatma Gandhi", "Jawaharlal Nehru", "Subhas Chandra Bose", "Bhagat Singh"], 0),
+    q("Which country was unified by Otto von Bismarck in the 19th century?", ["France", "Germany", "Italy", "Spain"], 1),
+    q("What was the name of the ship that sank in 1912 after hitting an iceberg?", ["Titanic", "Lusitania", "Britannic", "Olympic"], 0),
+    q("Which wall divided a European capital city until it fell in 1989?", ["Berlin Wall", "Great Wall of China", "Hadrian's Wall", "Western Wall"], 0),
+    q("Who was the first Emperor of a unified China?", ["Qin Shi Huang", "Sun Yat-sen", "Kublai Khan", "Genghis Khan"], 0),
+    q("Which royal dynasty ruled England from 1485 to 1603?", ["Tudor", "Stuart", "Plantagenet", "Windsor"], 0),
+    q("In what year did the Berlin Wall fall?", ["1985", "1987", "1989", "1991"], 2),
+    q("Which Mongol leader founded the largest contiguous land empire in history?", ["Genghis Khan", "Kublai Khan", "Attila the Hun", "Tamerlane"], 0),
+    q("Which country was the first to industrialise, starting in the 18th century?", ["United Kingdom", "United States", "Germany", "France"], 0),
+    q("What global conflict lasted from 1939 to 1945?", ["World War I", "World War II", "The Cold War", "The Korean War"], 1),
+    q("Which ancient civilisation built the mountain city of Machu Picchu?", ["Aztecs", "Maya", "Inca", "Olmec"], 2),
+    q("Which French queen was executed during the French Revolution?", ["Marie Antoinette", "Catherine de Medici", "Josephine Bonaparte", "Anne of Austria"], 0),
+    q("Which country dropped atomic bombs on Hiroshima and Nagasaki in 1945?", ["United States", "United Kingdom", "Soviet Union", "Germany"], 0),
+    q("Which ancient wonder was a giant statue near the harbour of Rhodes?", ["Colossus of Rhodes", "Lighthouse of Alexandria", "Hanging Gardens", "Great Pyramid"], 0),
+    q("Which country was formerly known as Siam?", ["Thailand", "Vietnam", "Cambodia", "Laos"], 0),
+    q("Which South African leader was imprisoned for 27 years before becoming president?", ["Nelson Mandela", "Desmond Tutu", "Steve Biko", "Thabo Mbeki"], 0),
+    q("Which treaty formally ended World War I in 1919?", ["Treaty of Versailles", "Treaty of Paris", "Treaty of Rome", "Treaty of Vienna"], 0),
+    q("What is the name of the fortified wall built across northern China to guard against invasions?", ["The Great Wall of China", "The Berlin Wall", "Hadrian's Wall", "The Maginot Line"], 0),
+    q("Whose 1492 transatlantic voyage was funded by the Spanish crown?", ["Christopher Columbus", "Vasco da Gama", "Ferdinand Magellan", "John Cabot"], 0),
+    q("Who was the first human to travel into space?", ["Yuri Gagarin", "Neil Armstrong", "Buzz Aldrin", "John Glenn"], 0),
+    q("Which empire renamed Constantinople to Istanbul after conquering it in 1453?", ["Byzantine Empire", "Ottoman Empire", "Roman Empire", "Persian Empire"], 1),
+    q("In what year did World War I begin?", ["1912", "1914", "1916", "1918"], 1),
+  ],
+  Geography: [
+    q("Which is the longest river in South America?", ["Amazon", "Orinoco", "Parana", "Magdalena"], 0),
+    q("What is the capital of Germany?", ["Munich", "Berlin", "Frankfurt", "Hamburg"], 1),
+    q("Which mountain range runs the length of western South America?", ["Andes", "Rockies", "Alps", "Himalayas"], 0),
+    q("Which country has the most natural freshwater lakes in the world?", ["Canada", "Russia", "USA", "Finland"], 0),
+    q("What is the capital of Spain?", ["Barcelona", "Madrid", "Seville", "Valencia"], 1),
+    q("Which African country was formerly known as Abyssinia?", ["Ethiopia", "Egypt", "Sudan", "Kenya"], 0),
+    q("Which is the largest country in South America by area?", ["Brazil", "Argentina", "Peru", "Colombia"], 0),
+    q("Which sea is so salty that people can easily float in it?", ["Dead Sea", "Red Sea", "Caspian Sea", "Black Sea"], 0),
+    q("What is the capital city of Japan?", ["Osaka", "Kyoto", "Tokyo", "Yokohama"], 2),
+    q("Which country has the most time zones, due to its overseas territories?", ["Russia", "USA", "France", "China"], 2),
+    q("What is the capital of Egypt?", ["Cairo", "Alexandria", "Giza", "Luxor"], 0),
+    q("Which is the driest non-polar desert in the world?", ["Sahara", "Atacama", "Gobi", "Kalahari"], 1),
+    q("What is the name of the imaginary line at 0 degrees longitude?", ["Equator", "Prime Meridian", "Tropic of Cancer", "International Date Line"], 1),
+    q("Which country lies partly in Europe and partly in Asia?", ["Turkey", "Greece", "Spain", "Italy"], 0),
+    q("What is the capital of Russia?", ["St. Petersburg", "Moscow", "Kiev", "Minsk"], 1),
+    q("Which US state is the largest by land area?", ["Texas", "California", "Alaska", "Montana"], 2),
+    q("Which canal connects the Atlantic and Pacific Oceans through Central America?", ["Suez Canal", "Panama Canal", "Corinth Canal", "Kiel Canal"], 1),
+    q("Which country has the largest population in the world?", ["China", "India", "USA", "Indonesia"], 1),
+    q("What is the capital of South Korea?", ["Seoul", "Busan", "Incheon", "Daegu"], 0),
+    q("Which continent has the most individual countries?", ["Africa", "Asia", "Europe", "South America"], 0),
+    q("What is the tallest waterfall in the world?", ["Angel Falls", "Niagara Falls", "Victoria Falls", "Iguazu Falls"], 0),
+    q("Which country is home to most of the Amazon Rainforest?", ["Brazil", "Peru", "Colombia", "Venezuela"], 0),
+    q("What is the capital of Mexico?", ["Guadalajara", "Mexico City", "Cancun", "Monterrey"], 1),
+    q("Which strait separates Europe from Africa at its narrowest point?", ["Strait of Gibraltar", "Bering Strait", "Strait of Hormuz", "Bosphorus"], 0),
+    q("What is the world's second-tallest mountain, after Everest?", ["K2", "Kangchenjunga", "Lhotse", "Makalu"], 0),
+  ],
+  Sport: [
+    q("In which sport do players use a shuttlecock?", ["Tennis", "Badminton", "Squash", "Table tennis"], 1),
+    q("How often are the Summer Olympic Games held?", ["Every 2 years", "Every 4 years", "Every 5 years", "Every 6 years"], 1),
+    q("Which country has won the most FIFA World Cup titles?", ["Germany", "Argentina", "Brazil", "Italy"], 2),
+    q("In golf, what is the term for a score of one stroke over par?", ["Birdie", "Bogey", "Eagle", "Albatross"], 1),
+    q("How many players are on a volleyball team on court at once?", ["5", "6", "7", "8"], 1),
+    q("Basketball was invented by James Naismith in which country?", ["USA", "Canada", "UK", "France"], 0),
+    q("In which sport would you perform a somersault off a springboard?", ["Gymnastics", "Diving", "Swimming", "Athletics"], 1),
+    q("What is the maximum score possible in a single game of ten-pin bowling?", ["200", "250", "300", "350"], 2),
+    q("Which country hosts the Tour de France cycling race?", ["France", "Italy", "Spain", "Belgium"], 0),
+    q("How many sets must a man typically win to win a Grand Slam tennis final?", ["2", "3", "4", "5"], 1),
+    q("Which sport is played at the Masters Tournament?", ["Golf", "Tennis", "Cricket", "Rugby"], 0),
+    q("In cricket, what is it called when a batter scores 100 runs in an innings?", ["A century", "A hundred-out", "A grand slam", "A triple"], 0),
+    q("Which country won the first-ever FIFA World Cup in 1930?", ["Uruguay", "Brazil", "Argentina", "Italy"], 0),
+    q("How many minutes is a standard professional boxing round?", ["2", "3", "4", "5"], 1),
+    q("Which Olympic event combines running, swimming, and cycling?", ["Decathlon", "Triathlon", "Pentathlon", "Heptathlon"], 1),
+    q("What is the term for a score of zero in football (soccer)?", ["Nil", "Love", "Duck", "Blank"], 0),
+    q("Which country is credited with inventing table tennis?", ["England", "China", "Japan", "USA"], 0),
+    q("How many points is a touchdown worth in American football, before the extra point?", ["3", "6", "7", "8"], 1),
+    q("In which sport is the term 'checkmate' used to end the game?", ["Chess", "Checkers", "Backgammon", "Go"], 0),
+    q("Which country has won the most Olympic gold medals of all time?", ["USA", "Soviet Union", "China", "Germany"], 0),
+    q("What is the maximum possible break in a single frame of snooker under standard rules?", ["147", "155", "180", "200"], 0),
+    q("In competitive swimming, which stroke is typically the fastest?", ["Freestyle", "Backstroke", "Breaststroke", "Butterfly"], 0),
+    q("Which sport is played using a puck rather than a ball?", ["Ice hockey", "Field hockey", "Lacrosse", "Curling"], 0),
+    q("How many rounds are in an Olympic-style amateur boxing match?", ["3", "4", "5", "12"], 0),
+    q("Which country did football legend Pelé represent internationally?", ["Brazil", "Argentina", "Portugal", "Spain"], 0),
+  ],
+  "Food & Drink": [
+    q("Which country is credited with inventing pizza in its modern form?", ["Italy", "France", "Greece", "Spain"], 0),
+    q("What is the main ingredient in traditional Japanese miso soup?", ["Soybean paste", "Rice", "Seaweed", "Fish"], 0),
+    q("Which fruit is used to make wine?", ["Grapes", "Apples", "Berries", "Cherries"], 0),
+    q("What is the name of the thin French pancake often served with sweet or savoury fillings?", ["Crepe", "Waffle", "Croissant", "Baguette"], 0),
+    q("Which spice, derived from the crocus flower, is the most expensive by weight?", ["Saffron", "Cinnamon", "Nutmeg", "Cardamom"], 0),
+    q("Curry, as a dish style, is most associated with the cuisine of which country?", ["India", "Thailand", "China", "Japan"], 0),
+    q("Which small rice-grain-shaped pasta is often used in soups?", ["Orzo", "Penne", "Fusilli", "Farfalle"], 0),
+    q("Wine is made by fermenting which fruit?", ["Grapes", "Apples", "Plums", "Berries"], 0),
+    q("What is the main ingredient in traditional French onion soup?", ["Onions", "Garlic", "Leeks", "Potatoes"], 0),
+    q("Which country is credited with inventing sushi?", ["Japan", "China", "Korea", "Thailand"], 0),
+    q("Tofu is primarily made from which ingredient?", ["Soybeans", "Rice", "Wheat", "Corn"], 0),
+    q("Which UK spread, made from yeast extract, is similar to Vegemite?", ["Marmite", "Nutella", "Jam", "Honey"], 0),
+    q("Which grain is the main ingredient in traditional Mexican corn tortillas?", ["Corn", "Rice", "Wheat", "Oats"], 0),
+    q("Which country is the world's largest producer of coffee?", ["Brazil", "Colombia", "Vietnam", "Ethiopia"], 0),
+    q("Which Italian dessert is made with coffee-soaked ladyfingers and mascarpone?", ["Tiramisu", "Panna Cotta", "Cannoli", "Gelato"], 0),
+    q("Which fruit, popular in Southeast Asia, is nicknamed the 'king of fruits' for its strong smell?", ["Durian", "Mango", "Jackfruit", "Papaya"], 0),
+    q("What is the main ingredient in hummus?", ["Chickpeas", "Lentils", "Black beans", "Peas"], 0),
+    q("The croissant is generally credited as originating in which country before becoming a French icon?", ["France", "Austria", "Belgium", "Switzerland"], 1),
+    q("What is a baguette?", ["A long thin loaf of French bread", "A type of cheese", "A pastry", "A soup"], 0),
+    q("Which nut is traditionally used to make Italian pesto sauce?", ["Pine nuts", "Almonds", "Walnuts", "Cashews"], 0),
+    q("What is the main ingredient in guacamole?", ["Avocado", "Tomato", "Onion", "Lime"], 0),
+    q("Which country is world-famous for producing champagne?", ["France", "Italy", "Spain", "Germany"], 0),
+    q("Authentic mozzarella cheese is traditionally made using which animal's milk?", ["Buffalo milk", "Cow milk", "Goat milk", "Sheep milk"], 0),
+    q("Which East Asian condiment is made primarily from fermented soybeans?", ["Soy sauce", "Ketchup", "Mustard", "Mayonnaise"], 0),
+    q("What is the world's most-consumed beverage after water?", ["Tea", "Coffee", "Beer", "Milk"], 0),
+  ],
+  "Movies & TV": [
+    q("Which film won the first-ever Academy Award for Best Picture?", ["Wings", "Sunrise", "The Jazz Singer", "Metropolis"], 0),
+    q("Who directed the original 'Star Wars' trilogy?", ["George Lucas", "Steven Spielberg", "James Cameron", "Ridley Scott"], 0),
+    q("Which actor played the lead role of Neo in 'The Matrix'?", ["Keanu Reeves", "Brad Pitt", "Tom Cruise", "Will Smith"], 0),
+    q("What is the name of the ring at the centre of 'The Lord of the Rings' story?", ["The One Ring", "The Ring of Power", "The Dark Ring", "The Elven Ring"], 0),
+    q("Which TV series is set in the fictional town of Hawkins, Indiana?", ["Stranger Things", "Riverdale", "Twin Peaks", "Supernatural"], 0),
+    q("Who played the title role in 'Joker' (2019)?", ["Joaquin Phoenix", "Heath Ledger", "Jared Leto", "Jack Nicholson"], 0),
+    q("Which animated film follows a clownfish searching for his missing son?", ["Finding Nemo", "Shark Tale", "Moana", "The Little Mermaid"], 0),
+    q("What is the name of the fictional African nation in 'Black Panther'?", ["Wakanda", "Zamunda", "Genovia", "Latveria"], 0),
+    q("Which sitcom is set around a coffee shop called Central Perk?", ["Friends", "Seinfeld", "How I Met Your Mother", "Frasier"], 0),
+    q("Who played Jack Dawson in 'Titanic' (1997)?", ["Leonardo DiCaprio", "Brad Pitt", "Matt Damon", "Tom Hanks"], 0),
+    q("Which streaming series follows a chess prodigy named Beth Harmon?", ["The Queen's Gambit", "Bridgerton", "The Crown", "Ozark"], 0),
+    q("What is the name of the wizarding sport played on broomsticks in Harry Potter?", ["Quidditch", "Snitchball", "Broomball", "Skyball"], 0),
+    q("Which actor most recently played James Bond in the official film series?", ["Daniel Craig", "Pierce Brosnan", "Sean Connery", "Roger Moore"], 0),
+    q("What is the name of the evil emperor in the 'Star Wars' saga?", ["Emperor Palpatine", "Darth Maul", "Count Dooku", "Grand Moff Tarkin"], 0),
+    q("Which film franchise centres on a fast-driving crew led by Dominic Toretto?", ["Fast & Furious", "Need for Speed", "Gone in 60 Seconds", "Cars"], 0),
+    q("Who voiced the cowboy Woody in the 'Toy Story' films?", ["Tom Hanks", "Tim Allen", "Billy Crystal", "John Goodman"], 0),
+    q("Which sitcom follows the employees of the paper company Dunder Mifflin?", ["The Office", "Parks and Recreation", "Brooklyn Nine-Nine", "Community"], 0),
+    q("What is the name of the boy wizard at the centre of the Harry Potter series?", ["Harry Potter", "Ron Weasley", "Neville Longbottom", "Draco Malfoy"], 0),
+    q("Which film features the line 'May the Force be with you'?", ["Star Wars", "Star Trek", "Guardians of the Galaxy", "Dune"], 0),
+    q("Who played the title role in 'Wonder Woman' (2017)?", ["Gal Gadot", "Scarlett Johansson", "Brie Larson", "Charlize Theron"], 0),
+    q("Which TV series features dragons and a contest for the Iron Throne?", ["Game of Thrones", "The Witcher", "Vikings", "House of Cards"], 0),
+    q("What is the name of the villainous organisation frequently opposing James Bond?", ["SPECTRE", "HYDRA", "COBRA", "SMERSH"], 0),
+    q("Which actress played Hermione Granger in the Harry Potter films?", ["Emma Watson", "Emma Stone", "Emma Roberts", "Bonnie Wright"], 0),
+    q("What is the name of the shark in the film 'Jaws'?", ["Bruce", "Jaws", "Nemo", "Bruno"], 0),
+    q("Which Pixar film is about a rat who dreams of becoming a chef?", ["Ratatouille", "Up", "Cars", "Brave"], 0),
+  ],
+};
+
 export function getShuffled(array) {
   const copy = [...array];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -352,29 +587,69 @@ export function getShuffled(array) {
   return copy;
 }
 
+// Trivia "themes" a host can pick between at setup — each is a self-contained
+// pack of categories + questions.
+export const TRIVIA_THEMES = [
+  {
+    id: "australian",
+    label: "Australian",
+    categories: CATEGORIES,
+    bank: TRIVIA_BANK,
+    questionsPerCategory: MAX_QUESTIONS_PER_CATEGORY,
+  },
+  {
+    id: "world",
+    label: "World / General",
+    categories: WORLD_CATEGORIES,
+    bank: WORLD_TRIVIA_BANK,
+    questionsPerCategory: WORLD_MAX_QUESTIONS_PER_CATEGORY,
+  },
+];
+
+export function getTheme(themeId) {
+  return TRIVIA_THEMES.find((t) => t.id === themeId) || TRIVIA_THEMES[0];
+}
+
 /**
- * Builds a question set from the bank.
- * @param {boolean} randomise - if true, picks random categories (in random order)
- *   and shuffles question order within each. If false, uses categories in the
- *   fixed order defined above, in bank order.
- * @param {number} numRounds - how many rounds/categories to include.
- * @param {number} questionsPerRound - how many questions per round.
+ * Builds a game from host-supplied custom questions (see utils/csvQuestions.js),
+ * chunked into rounds of `perRound` questions each.
+ * @param {Array} questions - flat list of { text, options, correctIndex }.
+ * @param {boolean} randomise - shuffle question order before chunking into rounds.
+ * @param {number} perRound - questions per round.
  */
-export function buildTriviaGame(randomise, numRounds = 3, questionsPerRound = 10) {
-  const rounds = Math.min(Math.max(1, numRounds), CATEGORIES.length);
-  const perRound = Math.min(Math.max(1, questionsPerRound), MAX_QUESTIONS_PER_CATEGORY);
+export function buildCustomGame(questions, randomise, perRound) {
+  const size = Math.max(1, perRound);
+  const ordered = randomise ? getShuffled(questions) : questions;
+  const rounds = [];
+  for (let i = 0; i < ordered.length; i += size) {
+    const roundIndex = rounds.length;
+    rounds.push({
+      category: `Round ${roundIndex + 1}`,
+      questions: ordered.slice(i, i + size).map((qn, idx) => ({
+        id: `custom-${roundIndex}-${idx}`,
+        ...qn,
+      })),
+    });
+  }
+  return rounds;
+}
+
+export function buildTriviaGame(themeId, randomise, numRounds = 3, questionsPerRound = 10) {
+  const theme = getTheme(themeId);
+  const rounds = Math.min(Math.max(1, numRounds), theme.categories.length);
+  const perRound = Math.min(Math.max(1, questionsPerRound), theme.questionsPerCategory);
 
   const categories = randomise
-    ? getShuffled(CATEGORIES).slice(0, rounds)
-    : CATEGORIES.slice(0, rounds);
+    ? getShuffled(theme.categories).slice(0, rounds)
+    : theme.categories.slice(0, rounds);
 
   return categories.map((category) => {
-    const questions = TRIVIA_BANK[category];
+    const questions = theme.bank[category];
     const ordered = randomise ? getShuffled(questions) : questions;
     return {
       category,
       questions: ordered.slice(0, perRound).map((qn, idx) => ({
-        id: `${category}-${idx}`,
+        id: `${theme.id}-${category}-${idx}`,
         ...qn,
       })),
     };

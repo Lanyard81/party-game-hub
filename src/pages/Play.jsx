@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useRoom, joinRoomAsPlayer, submitAnswer } from "../hooks/useRoom";
 import QuestionCard from "../components/QuestionCard";
 import Scoreboard from "../components/Scoreboard";
+import AnswerRecap from "../components/AnswerRecap";
 
 export default function Play({ onExit }) {
   const [stage, setStage] = useState("join"); // join | in-room
@@ -50,7 +51,7 @@ export default function Play({ onExit }) {
   }, [answers, room, player]);
 
   const handleAnswer = async (optionIndex) => {
-    if (!room || myAnswerForCurrent) return;
+    if (!room || room.status !== "playing") return;
     try {
       await submitAnswer({
         roomCode,
@@ -60,9 +61,25 @@ export default function Play({ onExit }) {
         optionIndex,
       });
     } catch (e) {
-      // duplicate submit or race — safe to ignore, UI already locks after first answer
+      // network hiccup — safe to ignore, player can just tap again
     }
   };
+
+  const myRecap = useMemo(() => {
+    if (!room?.game) return [];
+    const myAnswers = answers.filter((a) => a.player_id === player?.id);
+    return room.game.flatMap((round, ri) =>
+      round.questions.map((q, qi) => {
+        const mine = myAnswers.find((a) => a.round_index === ri && a.question_index === qi);
+        return {
+          text: q.text,
+          options: q.options,
+          correctIndex: q.correctIndex,
+          myIndex: mine ? mine.option_index : null,
+        };
+      })
+    );
+  }, [room, answers, player]);
 
   if (stage === "join") {
     return (
@@ -123,6 +140,7 @@ export default function Play({ onExit }) {
       <div className="app-shell">
         <h1>Final scores</h1>
         <Scoreboard players={players} />
+        <AnswerRecap items={myRecap} />
         <button className="neu-button neu-button-accent" onClick={onExit}>
           Done
         </button>
@@ -142,11 +160,15 @@ export default function Play({ onExit }) {
           selectedIndex={myAnswerForCurrent?.option_index}
           revealed={room.revealed}
           onSelect={handleAnswer}
-          disabled={!!myAnswerForCurrent || room.status !== "playing"}
+          disabled={room.status !== "playing"}
+          hideText={room.settings?.gameMode === "party"}
         />
       )}
       {myAnswerForCurrent && room.status === "playing" && (
-        <p className="text-secondary">Answer locked in — waiting for the host…</p>
+        <p className="text-secondary">Answer saved — tap a different option to change it.</p>
+      )}
+      {!myAnswerForCurrent && room.status === "reveal" && (
+        <p className="text-secondary">⏰ Time's up — you didn't answer this one.</p>
       )}
     </div>
   );

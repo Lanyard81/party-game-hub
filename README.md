@@ -5,10 +5,17 @@ A phone-controller party game hub, built weekend-project style. Host displays th
 ## What's built so far
 
 - Room create/join plumbing (Supabase Realtime) — host and player screens stay in sync live
-- Trivia: 300 Australian-audience questions across 10 categories, with rounds and questions-per-round configurable at setup (plus a "Randomise categories & order" toggle)
+- Trivia: two built-in question packs — Australian (300 questions/10 categories) and World/General (200 questions/8 categories) — pick the pack, rounds, and questions-per-round at setup (plus a "Randomise categories & order" toggle)
+- Two game modes: **Read it yourself** (players read the question and options on their phone) or **Party mode** (host reads the question and A/B/C/D choices aloud; phones just show four unlabelled buttons until reveal)
 - Live scoring with a speed bonus (faster correct answers score more)
 - 4 neumorphism themes, switchable in Host setup
 - Tap-out scoreboard drawer on the host screen during play, so scores don't clutter the question view
+- Custom questions: paste your own CSV/spreadsheet rows as host instead of the built-in bank
+- Host can set the 4-letter room code instead of a random one
+- Auto-timed questions — players can change their pick until it locks; auto-reveals when time's up (or the instant everyone's answered), no answer = 0 points, then auto-advances
+- "End game" control so the host can end the game for everyone at any time
+- End-of-game recap: every player gets a list of each question, their answer, and the correct answer
+- **Play solo**: a local single-player mode from the home screen — no room, no other players needed
 
 ## 1. Create a Supabase project
 
@@ -43,12 +50,22 @@ This repo includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) th
 
 ## How a game works
 
-1. Host taps **Host a game**, picks a theme, optionally turns on randomise, taps **Create room**.
-2. Host screen shows a 4-letter room code.
+1. Host taps **Host a game**, picks a theme, a room code (or keeps the suggested one), rounds/questions, optionally turns on randomise, taps **Create room**.
+2. Host screen shows the room code.
 3. Players go to the same URL on their phones, tap **Join a game**, enter the code + their name.
 4. Host taps **Start game** once people have joined.
-5. Each question: players tap an answer on their phone; host screen shows the question and a timer bar; host taps **Reveal answer** when ready, then **Next question**.
-6. After 3 rounds (30 questions), final scoreboard shows.
+5. Each question: players tap an answer on their phone — they can tap a different option to change their mind anytime before it locks. It locks and auto-reveals the instant either the 15-second timer runs out or everyone's answered (whichever comes first); anyone who didn't answer scores 0 for that question. It then auto-advances after 5 seconds (or immediately if the host taps **Next question now**).
+6. After the last question, the final scoreboard shows, and each player also gets a recap of every question with their answer vs. the correct one. The host can also tap **End game** at any point to end it early for everyone.
+
+## Importing your own questions
+
+In Host setup, switch **Question source** to **My own questions** and paste rows in this shape, one question per line:
+
+```
+Question, Option A, Option B, Option C, Option D, Correct letter (A-D)
+```
+
+Easiest way: type them into a spreadsheet (Question / A / B / C / D / Correct columns) and copy-paste the cells straight into the box — spreadsheet copies paste as tab-separated, which is handled automatically. Typing by hand works too with commas, just avoid commas inside the question text itself. Bad rows are flagged with a line number before you can create the room.
 
 ## Known weekend-build limitations (worth knowing, not blocking)
 

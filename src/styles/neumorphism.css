@@ -227,6 +227,26 @@ h3 {
   color: var(--text-secondary);
 }
 
+.end-game-tab {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 25;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.end-game-tab:hover {
+  color: var(--danger);
+}
+
 .scoreboard-tab {
   position: fixed;
   top: 50%;

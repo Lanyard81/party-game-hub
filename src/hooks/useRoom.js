@@ -86,14 +86,22 @@ export async function updateRoom(code, patch) {
   if (error) throw error;
 }
 
+// Upsert (not insert) so a player can change their pick — retapping a
+// different option updates the existing row instead of erroring on the
+// (player_id, round_index, question_index) unique constraint. answered_at
+// is bumped to the latest tap so the speed bonus reflects their final choice.
 export async function submitAnswer({ roomCode, playerId, roundIndex, questionIndex, optionIndex }) {
-  const { error } = await supabase.from("answers").insert({
-    room_code: roomCode,
-    player_id: playerId,
-    round_index: roundIndex,
-    question_index: questionIndex,
-    option_index: optionIndex,
-  });
+  const { error } = await supabase.from("answers").upsert(
+    {
+      room_code: roomCode,
+      player_id: playerId,
+      round_index: roundIndex,
+      question_index: questionIndex,
+      option_index: optionIndex,
+      answered_at: new Date().toISOString(),
+    },
+    { onConflict: "player_id,round_index,question_index" }
+  );
   if (error) throw error;
 }
 
