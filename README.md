@@ -5,9 +5,10 @@ A phone-controller party game hub, built weekend-project style. Host displays th
 ## What's built so far
 
 - Room create/join plumbing (Supabase Realtime) — host and player screens stay in sync live
-- Trivia: 50 default questions across 5 categories, 3 rounds of 10 per game, with a "Randomise categories & order" toggle
+- Trivia: 300 Australian-audience questions across 10 categories, with rounds and questions-per-round configurable at setup (plus a "Randomise categories & order" toggle)
 - Live scoring with a speed bonus (faster correct answers score more)
 - 4 neumorphism themes, switchable in Host setup
+- Tap-out scoreboard drawer on the host screen during play, so scores don't clutter the question view
 
 ## 1. Create a Supabase project
 

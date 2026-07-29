@@ -1,17 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRoom, createRoomRow, updateRoom, awardScores } from "../hooks/useRoom";
 import { generateRoomCode, generateHostSecret } from "../utils/roomCode";
-import { buildTriviaGame } from "../data/triviaQuestions";
+import { buildTriviaGame, CATEGORIES, MAX_QUESTIONS_PER_CATEGORY } from "../data/triviaQuestions";
 import ThemeSelector from "../components/ThemeSelector";
 import Scoreboard from "../components/Scoreboard";
+import ScoreboardDrawer from "../components/ScoreboardDrawer";
 import QuestionCard from "../components/QuestionCard";
 
 const QUESTION_SECONDS = 15;
+const MAX_ROUNDS = CATEGORIES.length;
 
 export default function Host({ theme, setTheme, onExit }) {
   const [stage, setStage] = useState("setup"); // setup | live
   const [roomCode, setRoomCode] = useState(null);
   const [randomise, setRandomise] = useState(false);
+  const [numRounds, setNumRounds] = useState(3);
+  const [questionsPerRound, setQuestionsPerRound] = useState(10);
   const [hostSecret] = useState(generateHostSecret());
   const [creating, setCreating] = useState(false);
   const [timeLeft, setTimeLeft] = useState(QUESTION_SECONDS);
@@ -22,12 +26,12 @@ export default function Host({ theme, setTheme, onExit }) {
   const handleCreate = async () => {
     setCreating(true);
     const code = generateRoomCode();
-    const game = buildTriviaGame(randomise);
+    const game = buildTriviaGame(randomise, numRounds, questionsPerRound);
     try {
       await createRoomRow({
         code,
         hostSecret,
-        settings: { theme, randomise },
+        settings: { theme, randomise, numRounds, questionsPerRound },
         game,
       });
       setRoomCode(code);
@@ -134,9 +138,48 @@ export default function Host({ theme, setTheme, onExit }) {
           </p>
           <div className="neu-card-inset" style={{ marginBottom: 20 }}>
             <p style={{ margin: 0 }}>
-              Default bank — 50 questions across 5 categories. Each game plays 3 rounds of 10.
+              Australian trivia bank — {CATEGORIES.length} categories, {MAX_QUESTIONS_PER_CATEGORY} questions each.
             </p>
           </div>
+
+          <div style={{ display: "flex", gap: 14, marginBottom: 20 }}>
+            <label style={{ flex: 1 }}>
+              <span className="text-secondary" style={{ display: "block", marginBottom: 6 }}>
+                Rounds
+              </span>
+              <input
+                className="neu-input"
+                type="number"
+                min={1}
+                max={MAX_ROUNDS}
+                value={numRounds}
+                onChange={(e) =>
+                  setNumRounds(Math.min(MAX_ROUNDS, Math.max(1, Number(e.target.value) || 1)))
+                }
+              />
+            </label>
+            <label style={{ flex: 1 }}>
+              <span className="text-secondary" style={{ display: "block", marginBottom: 6 }}>
+                Questions / round
+              </span>
+              <input
+                className="neu-input"
+                type="number"
+                min={1}
+                max={MAX_QUESTIONS_PER_CATEGORY}
+                value={questionsPerRound}
+                onChange={(e) =>
+                  setQuestionsPerRound(
+                    Math.min(MAX_QUESTIONS_PER_CATEGORY, Math.max(1, Number(e.target.value) || 1))
+                  )
+                }
+              />
+            </label>
+          </div>
+          <p className="text-secondary" style={{ marginTop: -12, marginBottom: 20 }}>
+            {numRounds} round{numRounds === 1 ? "" : "s"} of {questionsPerRound} question
+            {questionsPerRound === 1 ? "" : "s"} — {numRounds * questionsPerRound} questions total.
+          </p>
 
           <label style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24 }}>
             <input
@@ -233,7 +276,7 @@ export default function Host({ theme, setTheme, onExit }) {
           </button>
         )}
       </div>
-      <Scoreboard players={players} highlightGains={lastGains} />
+      <ScoreboardDrawer players={players} highlightGains={lastGains} />
     </div>
   );
 }
