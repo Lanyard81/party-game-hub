@@ -8,7 +8,7 @@ export default function ReactionToasts({ reactions }) {
     <div
       style={{
         position: "fixed",
-        bottom: 16,
+        bottom: "max(16px, env(safe-area-inset-bottom))",
         left: 0,
         right: 0,
         display: "flex",

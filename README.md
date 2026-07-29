@@ -23,6 +23,7 @@ A phone-controller party game hub, built weekend-project style. Host displays th
 - Host can kick a player from the lobby (✕ next to their name)
 - Lobby emoji reactions — players tap an emoji that pops up briefly on the host screen
 - Lightweight sound effects (countdown tick, reveal drumroll, correct/wrong chime) — synthesized, no audio files
+- Installable as a home-screen web app on iOS/Android (`Share → Add to Home Screen`), with its own icon and a layout that stays clear of the iPhone notch/Dynamic Island and home indicator
 
 ## 1. Create a Supabase project
 
