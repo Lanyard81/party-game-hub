@@ -1,7 +1,7 @@
 // Trivia question bank, tuned for an Australian audience.
 // 10 categories x 30 questions = 300 questions.
-// A game is built by picking `numRounds` categories and `questionsPerRound`
-// questions from each — see buildTriviaGame() below.
+// This is one of several question packs combined into ALL_CATEGORIES further
+// down this file — see buildGameFromCategoryIds() for how a game is built.
 
 export const CATEGORIES = [
   "General Knowledge",
@@ -1196,6 +1196,269 @@ export const EXTRA_TRIVIA_BANK = {
   ],
 };
 
+// "Pop" — mainstream pop music trivia (150 questions), and a dedicated
+// "Taylor Swift" deep-dive category (100 questions).
+
+export const POP_MAX_QUESTIONS = 150;
+
+export const POP_TRIVIA_BANK = [
+  q("Which pop star released the album 'Sweetener' in 2018?", ["Ariana Grande", "Dua Lipa", "Camila Cabello", "Halsey"], 0),
+  q("Who sang 'Shape of You'?", ["Ed Sheeran", "Justin Bieber", "Charlie Puth", "Shawn Mendes"], 0),
+  q("Which artist released 'Uptown Funk' featuring Bruno Mars?", ["Mark Ronson", "Pharrell Williams", "Calvin Harris", "David Guetta"], 0),
+  q("Who is known for the song 'Blinding Lights'?", ["The Weeknd", "Bruno Mars", "Justin Timberlake", "Shawn Mendes"], 0),
+  q("Which singer released 'Bad Guy' in 2019?", ["Billie Eilish", "Olivia Rodrigo", "Dua Lipa", "Halsey"], 0),
+  q("Who sang 'Levitating'?", ["Dua Lipa", "Ariana Grande", "Doja Cat", "Camila Cabello"], 0),
+  q("Which singer released 'Drivers License'?", ["Olivia Rodrigo", "Billie Eilish", "Gracie Abrams", "Sabrina Carpenter"], 0),
+  q("Who sang 'Baby' alongside Ludacris?", ["Justin Bieber", "Justin Timberlake", "Usher", "Chris Brown"], 0),
+  q("Which artist is known for 'Roar' and 'Firework'?", ["Katy Perry", "Kesha", "Pink", "Rihanna"], 0),
+  q("Who sang 'Umbrella'?", ["Rihanna", "Beyoncé", "Ciara", "Kelly Rowland"], 0),
+  q("Which pop star released 'Positions' in 2020?", ["Ariana Grande", "Dua Lipa", "Camila Cabello", "Selena Gomez"], 0),
+  q("Who sang 'Watermelon Sugar'?", ["Harry Styles", "Shawn Mendes", "Niall Horan", "Liam Payne"], 0),
+  q("Which artist released 'Anti-Hero' in 2022?", ["Taylor Swift", "Olivia Rodrigo", "Halsey", "Lorde"], 0),
+  q("Who sang 'As It Was'?", ["Harry Styles", "Shawn Mendes", "Charlie Puth", "Niall Horan"], 0),
+  q("Which artist is known for 'Señorita' with Shawn Mendes?", ["Camila Cabello", "Dua Lipa", "Ariana Grande", "Halsey"], 0),
+  q("Who released the album 'Future Nostalgia'?", ["Dua Lipa", "Ariana Grande", "Doja Cat", "Camila Cabello"], 0),
+  q("Which artist sang 'Peaches' featuring Daniel Caesar and Giveon?", ["Justin Bieber", "The Weeknd", "Bruno Mars", "Ed Sheeran"], 0),
+  q("Who is known for the hit 'Say So'?", ["Doja Cat", "Dua Lipa", "Ariana Grande", "Megan Thee Stallion"], 0),
+  q("Which artist released 'Good 4 U'?", ["Olivia Rodrigo", "Billie Eilish", "Gracie Abrams", "Halsey"], 0),
+  q("Who sang 'Circles'?", ["Post Malone", "Justin Bieber", "The Weeknd", "Ed Sheeran"], 0),
+  q("Which singer released '7 Rings'?", ["Ariana Grande", "Dua Lipa", "Camila Cabello", "Halsey"], 0),
+  q("Who sang 'Cheap Thrills'?", ["Sia", "Rihanna", "Katy Perry", "Kesha"], 0),
+  q("Which artist is known for 'Havana'?", ["Camila Cabello", "Dua Lipa", "Ariana Grande", "Selena Gomez"], 0),
+  q("Who sang 'Sunflower' featuring Swae Lee?", ["Post Malone", "Justin Bieber", "The Weeknd", "Khalid"], 0),
+  q("Which artist released 'Flowers' in 2023?", ["Miley Cyrus", "Dua Lipa", "Ariana Grande", "Halsey"], 0),
+  q("Who sang '...Baby One More Time'?", ["Britney Spears", "Christina Aguilera", "Mandy Moore", "Jessica Simpson"], 0),
+  q("Which pop group featured Justin Timberlake?", ["*NSYNC", "Backstreet Boys", "98 Degrees", "Boyz II Men"], 0),
+  q("Who sang 'Genie in a Bottle'?", ["Christina Aguilera", "Britney Spears", "Jessica Simpson", "Mandy Moore"], 0),
+  q("Which British girl group released 'Wannabe'?", ["Spice Girls", "All Saints", "Girls Aloud", "Sugababes"], 0),
+  q("Who sang 'I Want It That Way'?", ["Backstreet Boys", "*NSYNC", "98 Degrees", "Boyz II Men"], 0),
+  q("Which artist is known as the 'Queen of Pop'?", ["Madonna", "Britney Spears", "Cher", "Whitney Houston"], 0),
+  q("Who sang 'Vogue'?", ["Madonna", "Cher", "Cyndi Lauper", "Whitney Houston"], 0),
+  q("Which artist released 'Believe' in 1998, famous for its early Auto-Tune use?", ["Cher", "Madonna", "Celine Dion", "Whitney Houston"], 0),
+  q("Who sang 'My Heart Will Go On' from Titanic?", ["Celine Dion", "Whitney Houston", "Mariah Carey", "Shania Twain"], 0),
+  q("Which singer is known for 'I Will Always Love You'?", ["Whitney Houston", "Celine Dion", "Mariah Carey", "Dolly Parton"], 0),
+  q("Who sang 'Man! I Feel Like a Woman'?", ["Shania Twain", "Faith Hill", "Celine Dion", "Reba McEntire"], 0),
+  q("Which artist released 'All I Want for Christmas Is You'?", ["Mariah Carey", "Whitney Houston", "Celine Dion", "Britney Spears"], 0),
+  q("Who sang 'Torn'?", ["Natalie Imbruglia", "Sixpence None the Richer", "The Cranberries", "Alanis Morissette"], 0),
+  q("Which artist released 'Genie' and later became a global pop icon?", ["Christina Aguilera", "Britney Spears", "Beyoncé", "Shakira"], 0),
+  q("Who sang 'Toxic'?", ["Britney Spears", "Christina Aguilera", "Kylie Minogue", "Jessica Simpson"], 0),
+  q("Which Colombian singer released 'Hips Don't Lie'?", ["Shakira", "Thalía", "Selena", "Gloria Estefan"], 0),
+  q("Who sang 'Complicated'?", ["Avril Lavigne", "Michelle Branch", "Vanessa Carlton", "Skye Sweetnam"], 0),
+  q("Which pop star released 'Oops!... I Did It Again'?", ["Britney Spears", "Christina Aguilera", "Jessica Simpson", "Mandy Moore"], 0),
+  q("Who sang 'It's Gonna Be Me'?", ["*NSYNC", "Backstreet Boys", "98 Degrees", "Boyz II Men"], 0),
+  q("Which artist released 'Crazy in Love', launching a major solo career?", ["Beyoncé", "Rihanna", "Alicia Keys", "Ciara"], 0),
+  q("Who sang 'Since U Been Gone'?", ["Kelly Clarkson", "Avril Lavigne", "Pink", "Ashlee Simpson"], 0),
+  q("Which artist won the first season of American Idol?", ["Kelly Clarkson", "Carrie Underwood", "Fantasia Barrino", "Ruben Studdard"], 0),
+  q("Who sang 'Lady Marmalade' alongside Pink, Mya, and Lil' Kim?", ["Christina Aguilera", "Britney Spears", "Beyoncé", "Shakira"], 0),
+  q("Which group released 'Bye Bye Bye'?", ["*NSYNC", "Backstreet Boys", "98 Degrees", "Boyz II Men"], 0),
+  q("Who sang 'Stronger (What Doesn't Kill You)'?", ["Kelly Clarkson", "Pink", "Christina Aguilera", "Katy Perry"], 0),
+  q("Which Michael Jackson album is the best-selling album of all time?", ["Thriller", "Bad", "Off the Wall", "Dangerous"], 0),
+  q("Which artist held the record for most Grammy Awards won by a woman as of the early 2020s?", ["Beyoncé", "Adele", "Taylor Swift", "Alicia Keys"], 0),
+  q("Which Ed Sheeran song became the first to hit one billion streams on Spotify?", ["Shape of You", "Uptown Funk", "Blinding Lights", "Despacito"], 0),
+  q("Which artist's '1989' album swept the major pop categories at the Grammys?", ["Taylor Swift", "Adele", "Katy Perry", "Lady Gaga"], 0),
+  q("Which Adele album became one of the best-selling of the 2010s?", ["21", "25", "19", "30"], 0),
+  q("Which song spent a record number of weeks at No. 1 on the Billboard Hot 100 in 2019?", ["Old Town Road", "Despacito", "Shape of You", "Blinding Lights"], 0),
+  q("Which artist's song 'Despacito' became a global streaming phenomenon in 2017?", ["Luis Fonsi", "Enrique Iglesias", "Ricky Martin", "Shakira"], 0),
+  q("Which pop star's 'Purpose' album included 'Sorry' and 'Love Yourself'?", ["Justin Bieber", "Shawn Mendes", "Charlie Puth", "Niall Horan"], 0),
+  q("Which chart tracks the most popular songs in the US weekly?", ["Billboard Hot 100", "UK Singles Chart", "ARIA Charts", "Grammy Chart"], 0),
+  q("Which UK chart tracks the most popular singles in Britain?", ["UK Singles Chart", "Billboard Hot 100", "ARIA Charts", "Eurochart"], 0),
+  q("Which artist's '25' album included the hit 'Hello'?", ["Adele", "Taylor Swift", "Katy Perry", "Sia"], 0),
+  q("Which streaming platform is most associated with tracking global song streaming numbers?", ["Spotify", "SoundCloud", "Apple Music", "Tidal"], 0),
+  q("Which Whitney Houston song is one of the best-selling singles of all time?", ["I Will Always Love You", "Vogue", "Believe", "My Heart Will Go On"], 0),
+  q("Which award show is the biggest annual US music awards ceremony?", ["The Grammy Awards", "The VMAs", "The AMAs", "The Billboard Music Awards"], 0),
+  q("Which artist's 'Lemonade' album was praised as a visual album?", ["Beyoncé", "Rihanna", "Solange", "Alicia Keys"], 0),
+  q("Which Mariah Carey song re-charts every December?", ["All I Want for Christmas Is You", "Last Christmas", "Santa Tell Me", "Underneath the Tree"], 0),
+  q("Which pop artist's '÷' (Divide) album included 'Shape of You' and 'Castle on the Hill'?", ["Ed Sheeran", "Sam Smith", "James Bay", "George Ezra"], 0),
+  q("Which pop star's debut single was '...Baby One More Time'?", ["Britney Spears", "Christina Aguilera", "Mandy Moore", "Jessica Simpson"], 0),
+  q("Which artist's 'Thank U, Next' broke streaming records in 2019?", ["Ariana Grande", "Dua Lipa", "Halsey", "Camila Cabello"], 0),
+  q("Which Michael Jackson album followed 'Thriller'?", ["Bad", "Dangerous", "Off the Wall", "Invincible"], 0),
+  q("Which artist's 'Chromatica' album was released in 2020?", ["Lady Gaga", "Katy Perry", "Kesha", "Dua Lipa"], 0),
+  q("Which song by The Weeknd became one of the longest-charting hits on the Hot 100?", ["Blinding Lights", "Starboy", "Can't Feel My Face", "Save Your Tears"], 0),
+  q("Which artist's '÷' tour became one of the highest-grossing tours of the 2010s?", ["Ed Sheeran", "Bruno Mars", "Justin Bieber", "Coldplay"], 0),
+  q("Which pop artist's 'Born This Way' became an anthem for individuality?", ["Lady Gaga", "Katy Perry", "Kesha", "Pink"], 0),
+  q("Which pop artist is known for the hit 'Rolling in the Deep'?", ["Adele", "Sia", "Florence Welch", "Amy Winehouse"], 0),
+  q("Which award do music videos compete for at the MTV VMAs?", ["Moonman (Moonperson)", "Golden Gramophone", "Grammy", "Crystal Star"], 0),
+  q("What award do winners receive at the Grammy Awards?", ["A gramophone trophy", "A golden statuette", "A moonman", "A crystal star"], 0),
+  q("Which annual awards show honours fan-voted achievements, hosted by Dick Clark's franchise?", ["American Music Awards", "Grammy Awards", "VMAs", "Billboard Music Awards"], 0),
+  q("Which award category recognises the top album of the year at the Grammys?", ["Album of the Year", "Record of the Year", "Song of the Year", "Best New Artist"], 0),
+  q("Which pop star has won the most VMAs 'Video of the Year' awards among modern artists?", ["Taylor Swift", "Beyoncé", "Lady Gaga", "Rihanna"], 0),
+  q("Which UK awards show honours British music achievements annually?", ["The BRIT Awards", "The Ivor Novello Awards", "The Mercury Prize", "The NME Awards"], 0),
+  q("Which award recognises the best-performing single on the Billboard charts annually?", ["Billboard Music Award", "Grammy", "VMA", "AMA"], 0),
+  q("Which category recognises a new artist's breakthrough at the Grammys?", ["Best New Artist", "Album of the Year", "Record of the Year", "Song of the Year"], 0),
+  q("Which pop star performed at the Super Bowl Halftime Show in 2023?", ["Rihanna", "Beyoncé", "Katy Perry", "Lady Gaga"], 0),
+  q("Which pop act headlined the Super Bowl Halftime Show in 2019?", ["Maroon 5", "Justin Timberlake", "Lady Gaga", "Coldplay"], 0),
+  q("Which pop star headlined the Super Bowl Halftime Show in 2017?", ["Lady Gaga", "Beyoncé", "Katy Perry", "Bruno Mars"], 0),
+  q("Which pop star headlined the Super Bowl Halftime Show in 2015, featuring a dancing shark?", ["Katy Perry", "Lady Gaga", "Beyoncé", "Coldplay"], 0),
+  q("Which pop star headlined the Super Bowl Halftime Show in 2013?", ["Beyoncé", "Madonna", "Bruno Mars", "Katy Perry"], 0),
+  q("Which pop icon headlined the Super Bowl Halftime Show in 2012?", ["Madonna", "Beyoncé", "Katy Perry", "Lady Gaga"], 0),
+  q("Which pop artist won Best New Artist at the Grammys in 2008?", ["Amy Winehouse", "Adele", "Taylor Swift", "Duffy"], 0),
+  q("Which pop star won Best New Artist at the Grammys in 2015?", ["Sam Smith", "Iggy Azalea", "Haim", "Bastille"], 0),
+  q("Which pop star has the nickname 'Queen Bey'?", ["Beyoncé", "Rihanna", "Alicia Keys", "Mary J. Blige"], 0),
+  q("Which artist is known as 'Slim Shady' as an alter ego?", ["Eminem", "50 Cent", "Dr. Dre", "Jay-Z"], 0),
+  q("Which pop star's real name is Stefani Joanne Angelina Germanotta?", ["Lady Gaga", "Katy Perry", "Miley Cyrus", "Kesha"], 0),
+  q("Which pop star's real name is Robyn Rihanna Fenty?", ["Rihanna", "Beyoncé", "Ciara", "Rita Ora"], 0),
+  q("Which pop star's real name is Katheryn Elizabeth Hudson?", ["Katy Perry", "Kesha", "Demi Lovato", "Miley Cyrus"], 0),
+  q("Which pop star's real name is Destiny Hope Cyrus?", ["Miley Cyrus", "Selena Gomez", "Demi Lovato", "Ariana Grande"], 0),
+  q("Which pop star's real name is Onika Tanya Maraj?", ["Nicki Minaj", "Cardi B", "Doja Cat", "Megan Thee Stallion"], 0),
+  q("Which pop star's real name is Alecia Beth Moore?", ["Pink (P!nk)", "Kesha", "Sia", "Halsey"], 0),
+  q("Which South Korean boy band became globally famous with hits like 'Dynamite'?", ["BTS", "EXO", "Stray Kids", "Seventeen"], 0),
+  q("Which K-pop girl group is known for 'How You Like That' and 'DDU-DU DDU-DU'?", ["BLACKPINK", "TWICE", "Red Velvet", "ITZY"], 0),
+  q("What does 'K-pop' stand for?", ["Korean pop", "Kawaii pop", "Korean pop culture", "Keyboard pop"], 0),
+  q("Which BTS song became the group's first to top the Billboard Hot 100?", ["Dynamite", "Butter", "Boy With Luv", "Fake Love"], 0),
+  q("Which agency manages BTS?", ["HYBE (formerly Big Hit Entertainment)", "SM Entertainment", "YG Entertainment", "JYP Entertainment"], 0),
+  q("Which K-pop girl group debuted in 2015 with hits like 'Cheer Up'?", ["TWICE", "BLACKPINK", "Red Velvet", "ITZY"], 0),
+  q("Which Puerto Rican artist is known for global reggaeton-pop hits like 'Despacito'?", ["Luis Fonsi", "Bad Bunny", "J Balvin", "Daddy Yankee"], 0),
+  q("Which Puerto Rican artist became one of the most-streamed artists globally in the early 2020s?", ["Bad Bunny", "J Balvin", "Ozuna", "Maluma"], 0),
+  q("Which Colombian artist is known for 'Mi Gente'?", ["J Balvin", "Shakira", "Maluma", "Carlos Vives"], 0),
+  q("Which genre blends Latin rhythms with hip-hop and pop, hugely popular globally?", ["Reggaeton", "Salsa", "Bachata", "Merengue"], 0),
+  q("Which Canadian pop star sang 'Call Me Maybe'?", ["Carly Rae Jepsen", "Avril Lavigne", "Shania Twain", "Alanis Morissette"], 0),
+  q("Which Australian pop star released 'Torn'?", ["Natalie Imbruglia", "Kylie Minogue", "Sia", "Delta Goodrem"], 0),
+  q("Which Australian pop icon is known for 'Can't Get You Out of My Head'?", ["Kylie Minogue", "Natalie Imbruglia", "Sia", "Delta Goodrem"], 0),
+  q("Which Australian singer-songwriter is known for 'Chandelier'?", ["Sia", "Kylie Minogue", "Natalie Imbruglia", "Delta Goodrem"], 0),
+  q("Which New Zealand singer released 'Royals' in 2013?", ["Lorde", "Kimbra", "Broods", "Bic Runga"], 0),
+  q("Which British singer is known for 'Rolling in the Deep' and 'Someone Like You'?", ["Adele", "Sam Smith", "Florence Welch", "Duffy"], 0),
+  q("Which British singer is known for 'Stay With Me'?", ["Sam Smith", "Ed Sheeran", "James Bay", "George Ezra"], 0),
+  q("Which Irish boy band, formed on a reality show, includes Niall Horan and Harry Styles?", ["One Direction", "Westlife", "Boyzone", "The Wanted"], 0),
+  q("Which Swedish pop group is known for 'Dancing Queen' and 'Mamma Mia'?", ["ABBA", "Roxette", "Ace of Base", "A-ha"], 0),
+  q("Which Colombian singer is known as the 'Queen of Latin Pop', famous for 'Hips Don't Lie'?", ["Shakira", "Thalía", "Gloria Estefan", "Selena"], 0),
+  q("Which Cuban-American singer led the Miami Sound Machine?", ["Gloria Estefan", "Shakira", "Jennifer Lopez", "Selena"], 0),
+  q("Which pop star is known as 'Jenny from the Block'?", ["Jennifer Lopez", "Shakira", "Gloria Estefan", "Selena"], 0),
+  q("Which K-pop group is known for 'Kill This Love' and 'Pink Venom'?", ["BLACKPINK", "TWICE", "Red Velvet", "(G)I-DLE"], 0),
+  q("Which country is the origin of the pop group ABBA?", ["Sweden", "Norway", "Denmark", "Finland"], 0),
+  q("Which global pop star is known for 'Genie in a Bottle' and Spanish-language crossover work?", ["Christina Aguilera", "Shakira", "Jennifer Lopez", "Gloria Estefan"], 0),
+  q("Which iconic duet features Freddie Mercury and David Bowie?", ["Under Pressure", "We Are the Champions", "Let's Dance", "Heroes"], 0),
+  q("Which artists collaborated on 'Islands in the Stream'?", ["Dolly Parton and Kenny Rogers", "Dolly Parton and Willie Nelson", "Reba McEntire and Kenny Rogers", "Tammy Wynette and George Jones"], 0),
+  q("Which duet features Elton John and Kiki Dee?", ["Don't Go Breaking My Heart", "Sacrifice", "Candle in the Wind", "Rocket Man"], 0),
+  q("Which pop collaboration features Ed Sheeran and Justin Bieber?", ["I Don't Care", "Perfect", "Love Yourself", "Shape of You"], 0),
+  q("Which duet pairs Ariana Grande with The Weeknd?", ["Save Your Tears (Remix)", "Love Me Harder", "Side to Side", "Bang Bang"], 0),
+  q("Which song features both Beyoncé and Jay-Z?", ["Crazy in Love", "Halo", "Irreplaceable", "Formation"], 0),
+  q("Which duet pairs Rihanna and Eminem?", ["Love the Way You Lie", "Umbrella", "Diamonds", "Work"], 0),
+  q("Which music video famously features a zombie dance, one of the most iconic ever made?", ["Thriller by Michael Jackson", "Bad by Michael Jackson", "Beat It by Michael Jackson", "Smooth Criminal by Michael Jackson"], 0),
+  q("Which pop star's music video for 'Single Ladies' popularised its distinctive choreography?", ["Beyoncé", "Rihanna", "Ciara", "Britney Spears"], 0),
+  q("Which pop duo consists of siblings Tegan and Sara?", ["Tegan and Sara", "The Chicks", "Aly & AJ", "HAIM"], 0),
+  q("Which pop trio is made up of sisters Este, Danielle, and Alana?", ["HAIM", "The Chicks", "Aly & AJ", "Tegan and Sara"], 0),
+  q("Which duet pairs Lady Gaga and Bradley Cooper from 'A Star Is Born'?", ["Shallow", "Always Remember Us This Way", "I'll Never Love Again", "Look What I Found"], 0),
+  q("Which collaboration pairs Dua Lipa and Elton John?", ["Cold Heart", "Rocket Man", "Levitating", "Physical"], 0),
+  q("Which pop collaboration pairs Justin Bieber with Daniel Caesar and Giveon?", ["Peaches", "Sorry", "Love Yourself", "Yummy"], 0),
+  q("Which iconic pop video features a famous red umbrella-inspired visual?", ["Umbrella by Rihanna", "Diamonds by Rihanna", "We Found Love by Rihanna", "Work by Rihanna"], 0),
+  q("Which duo consists of sisters Chloe and Halle Bailey?", ["Chloe x Halle", "City Girls", "Salt-N-Pepa", "TLC"], 0),
+  q("Which pop collaboration pairs Shawn Mendes and Camila Cabello?", ["Señorita", "I Know What You Did Last Summer", "Stitches", "Havana"], 0),
+  q("Which artist collaborated with Daft Punk on 'Get Lucky'?", ["Pharrell Williams", "Justin Timberlake", "Bruno Mars", "Mark Ronson"], 0),
+  q("Which iconic duet pairs Whitney Houston and Mariah Carey?", ["When You Believe", "I Will Always Love You", "Hero", "One Sweet Day"], 0),
+  q("Which duet pairs Mariah Carey and Boyz II Men?", ["One Sweet Day", "When You Believe", "Hero", "Fantasy"], 0),
+  q("Which pop collaboration pairs Katy Perry and Snoop Dogg?", ["California Gurls", "Teenage Dream", "Firework", "Roar"], 0),
+  q("Which duet pairs Zayn and Taylor Swift, from the 'Fifty Shades Darker' soundtrack?", ["I Don't Wanna Live Forever", "Bad Blood", "End Game", "Everything Has Changed"], 0),
+  q("Which artist collaborated with Beyoncé on 'Telephone'?", ["Lady Gaga", "Rihanna", "Katy Perry", "Nicki Minaj"], 0),
+  q("Which pop collaboration pairs Charlie Puth and Selena Gomez?", ["We Don't Talk Anymore", "Attention", "See You Again", "How Long"], 0),
+  q("Which pop collaboration pairs will.i.am and Britney Spears?", ["Scream & Shout", "I Gotta Feeling", "Where Is the Love", "Boom Boom Pow"], 0),
+  q("Which pop star released the album 'Star-Crossed' in 2021?", ["Kacey Musgraves", "Maren Morris", "Kelsea Ballerini", "Carly Pearce"], 0),
+];
+
+export const TAYLOR_SWIFT_MAX_QUESTIONS = 100;
+
+export const TAYLOR_SWIFT_TRIVIA_BANK = [
+  q("What is the title of Taylor Swift's debut studio album (2006)?", ["Taylor Swift", "Fearless", "Speak Now", "Red"], 0),
+  q("Which Taylor Swift album features 'Love Story' and 'You Belong with Me'?", ["Fearless", "Taylor Swift", "Speak Now", "Red"], 0),
+  q("Which Taylor Swift album marked her transition from country to pop, released in 2014?", ["1989", "Red", "Reputation", "Lover"], 0),
+  q("Which Taylor Swift album features 'Shake It Off' and 'Blank Space'?", ["1989", "Red", "Speak Now", "Reputation"], 0),
+  q("Which Taylor Swift album, released in 2017, has a darker, more electronic sound?", ["Reputation", "1989", "Lover", "Folklore"], 0),
+  q("Which Taylor Swift album features 'Look What You Made Me Do'?", ["Reputation", "1989", "Lover", "Red"], 0),
+  q("Which Taylor Swift album was released in 2019 and features 'ME!' and 'Lover'?", ["Lover", "1989", "Reputation", "Folklore"], 0),
+  q("Which two surprise albums did Taylor Swift release in 2020?", ["Folklore and Evermore", "Lover and Red", "1989 and Reputation", "Fearless and Speak Now"], 0),
+  q("Which Taylor Swift album marked a shift to an indie-folk sound in 2020?", ["Folklore", "1989", "Reputation", "Lover"], 0),
+  q("Which Taylor Swift album, released in 2022, features 'Anti-Hero'?", ["Midnights", "Lover", "Folklore", "Evermore"], 0),
+  q("What is the name of Taylor Swift's project to re-record her earlier albums?", ["Taylor's Version", "Taylor Redux", "Taylor Reclaimed", "Taylor Renewed"], 0),
+  q("Which was the first re-recorded album Taylor Swift released as 'Taylor's Version'?", ["Fearless (Taylor's Version)", "Red (Taylor's Version)", "Speak Now (Taylor's Version)", "1989 (Taylor's Version)"], 0),
+  q("Which Taylor Swift album includes the ten-minute version of 'All Too Well'?", ["Red (Taylor's Version)", "1989 (Taylor's Version)", "Speak Now (Taylor's Version)", "Fearless (Taylor's Version)"], 0),
+  q("Which Taylor Swift album was entirely self-written, released in 2010?", ["Speak Now", "Fearless", "Red", "1989"], 0),
+  q("Which Taylor Swift album, released in 2012, features 'I Knew You Were Trouble'?", ["Red", "1989", "Speak Now", "Reputation"], 0),
+  q("What is the title of Taylor Swift's 2024 album exploring heartbreak and reflection?", ["The Tortured Poets Department", "Midnights", "Lover", "Evermore"], 0),
+  q("Which Taylor Swift album is a 'sister album' to Folklore, also released in 2020?", ["Evermore", "Lover", "Midnights", "1989"], 0),
+  q("Which Taylor Swift tradition involves hidden capitalised letters spelling out messages in liner notes?", ["Capital letter Easter eggs", "Colour codes", "Hidden tracks", "Backwards masking"], 0),
+  q("Which Taylor Swift album won Album of the Year at the Grammys in 2016?", ["1989", "Fearless", "Folklore", "Red"], 0),
+  q("Which Taylor Swift album won Album of the Year at the Grammys in 2021?", ["Folklore", "1989", "Midnights", "Lover"], 0),
+  q("Which Taylor Swift song is widely believed to be about actor Jake Gyllenhaal?", ["All Too Well", "Style", "Bad Blood", "Dear John"], 0),
+  q("Which Taylor Swift song is widely believed to be about Kanye West and Kim Kardashian?", ["Look What You Made Me Do", "Bad Blood", "I Forgot That You Existed", "This Is Why We Can't Have Nice Things"], 0),
+  q("Which Taylor Swift song features the lyric 'We are never ever getting back together'?", ["We Are Never Ever Getting Back Together", "I Knew You Were Trouble", "22", "Style"], 0),
+  q("Which Taylor Swift song was her first to reach No. 1 on the Billboard Hot 100?", ["We Are Never Ever Getting Back Together", "Love Story", "Shake It Off", "You Belong with Me"], 0),
+  q("Which Taylor Swift song features a Kendrick Lamar remix verse?", ["Bad Blood (remix)", "Delicate", "...Ready for It?", "Gorgeous"], 0),
+  q("Which Taylor Swift song was written for 'The Hunger Games: Catching Fire'?", ["Safe & Sound", "Eyes Open", "Sweeter than Fiction", "Christmas Tree Farm"], 0),
+  q("Which Taylor Swift song repeats the lyric 'Are we out of the woods yet?'?", ["Out of the Woods", "Delicate", "Gorgeous", "Style"], 0),
+  q("Which Taylor Swift song is her collaboration with Bon Iver?", ["Exile", "Betty", "Willow", "Cardigan"], 0),
+  q("Which Taylor Swift song from Folklore is told from a teenage boy's perspective?", ["Betty", "Cardigan", "August", "Exile"], 0),
+  q("Which Taylor Swift song addresses sexism in the music industry, with the line about being 'the actress'?", ["The Man", "Mad Woman", "You Need to Calm Down", "The 1"], 0),
+  q("Which Taylor Swift song addresses online hate and calls for kindness?", ["You Need to Calm Down", "Mean", "The Man", "Shake It Off"], 0),
+  q("Which Taylor Swift song title shares its name with her third studio album?", ["Speak Now", "Fearless", "Red", "Lover"], 0),
+  q("Which Taylor Swift song is titled after an age, about feeling 'happy, free, confused, and lonely'?", ["22", "15", "18", "Fifteen"], 0),
+  q("Which early Taylor Swift song, titled after an age, is about starting high school?", ["Fifteen", "22", "Sixteen", "Seventeen"], 0),
+  q("Which Taylor Swift song features the lyric 'Long live all the mountains we moved'?", ["Long Live", "Fearless", "Change", "The Best Day"], 0),
+  q("Which Taylor Swift song is dedicated to her mother, recalling childhood memories?", ["The Best Day", "Never Grow Up", "Ronan", "Soon You'll Get Better"], 0),
+  q("Which Taylor Swift song was written in tribute to a young fan who passed away from cancer?", ["Ronan", "The Best Day", "Soon You'll Get Better", "Never Grow Up"], 0),
+  q("Which Taylor Swift song features the lyric 'It's me, hi, I'm the problem, it's me'?", ["Anti-Hero", "Lavender Haze", "Karma", "Bejeweled"], 0),
+  q("Which Taylor Swift song title refers to a piece of jewellery, from Midnights?", ["Bejeweled", "Anti-Hero", "Snow On the Beach", "Karma"], 0),
+  q("Which Taylor Swift song features Lana Del Rey?", ["Snow on the Beach", "Bejeweled", "Lavender Haze", "Karma"], 0),
+  q("How many times had Taylor Swift won the Grammy for Album of the Year as of early 2024, a record for any artist?", ["4", "2", "3", "5"], 0),
+  q("Which Taylor Swift album won her first Grammy for Album of the Year?", ["Fearless", "1989", "Folklore", "Midnights"], 0),
+  q("At which award show did Kanye West famously interrupt Taylor Swift's acceptance speech in 2009?", ["The MTV Video Music Awards", "The Grammy Awards", "The American Music Awards", "The Billboard Music Awards"], 0),
+  q("Which award did Taylor Swift win for 'Bad Blood' at the 2015 VMAs?", ["Video of the Year", "Best Female Video", "Best Pop Video", "Song of the Year"], 0),
+  q("Which title did Taylor Swift receive from Time magazine in 2023?", ["Person of the Year", "Woman of the Year", "Artist of the Decade", "Icon of the Year"], 0),
+  q("Which record did Taylor Swift break by winning Album of the Year a fourth time with 'Midnights'?", ["Most Album of the Year wins by any artist", "Youngest winner ever", "Most nominations ever", "First country artist to win"], 0),
+  q("Which milestone did Taylor Swift's Eras Tour achieve, a first for any tour?", ["Grossing over $1 billion", "Selling out in one day", "Having 100 shows", "Featuring 10 costume changes"], 0),
+  q("Which Taylor Swift song, from Folklore, won Song of the Year at the Grammys in 2021?", ["Cardigan", "Exile", "Betty", "August"], 0),
+  q("Which award did Taylor Swift win at the 2024 Grammys alongside Album of the Year?", ["Best Pop Vocal Album", "Record of the Year", "Song of the Year", "Best New Artist"], 0),
+  q("Which university awarded Taylor Swift an honorary doctorate in 2022?", ["New York University", "Harvard University", "Stanford University", "UCLA"], 0),
+  q("Which award did Taylor Swift win at the 2009 CMA Awards, becoming its youngest-ever recipient?", ["Entertainer of the Year", "Female Vocalist of the Year", "Song of the Year", "Album of the Year"], 0),
+  q("Which award show named Taylor Swift 'Artist of the Decade' in 2019?", ["American Music Awards", "Grammy Awards", "VMAs", "Billboard Music Awards"], 0),
+  q("Which record label did Taylor Swift originally sign with as a teenager?", ["Big Machine Records", "Republic Records", "Atlantic Records", "Interscope Records"], 0),
+  q("Which record label has released Taylor Swift's albums since 'Lover' in 2019?", ["Republic Records", "Big Machine Records", "Atlantic Records", "Capitol Records"], 0),
+  q("Which country music organisation gave Taylor Swift her start, awarding her early nominations?", ["Country Music Association (CMA)", "Recording Academy", "Billboard", "ASCAP"], 0),
+  q("Which songwriting body named Taylor Swift its Songwriter-Artist of the Decade in 2022?", ["Nashville Songwriters Association International", "ASCAP", "BMI", "The Recording Academy"], 0),
+  q("Which Taylor Swift tour became the highest-grossing tour of all time?", ["The Eras Tour", "The 1989 World Tour", "The Reputation Stadium Tour", "The Red Tour"], 0),
+  q("Which concert film, based on her tour, became one of the highest-grossing concert films ever?", ["Taylor Swift: The Eras Tour", "Reputation Stadium Tour", "1989 World Tour Live", "Speak Now World Tour"], 0),
+  q("Which award did Taylor Swift win for 'Fearless' at the 2010 Grammys, making her the youngest Album of the Year winner at the time?", ["Album of the Year", "Record of the Year", "Song of the Year", "Best New Artist"], 0),
+  q("Which songwriting distinction does Taylor Swift hold on nearly all her tracks?", ["Primary songwriter on nearly every track", "Never writes her own songs", "Only writes music, not lyrics", "Only co-writes with one producer"], 0),
+  q("In which US state was Taylor Swift born?", ["Pennsylvania", "Tennessee", "Texas", "Ohio"], 0),
+  q("Which city did Taylor Swift move to as a teenager to pursue a country music career?", ["Nashville", "Los Angeles", "New York", "Austin"], 0),
+  q("What year was Taylor Swift born?", ["1989", "1990", "1988", "1991"], 0),
+  q("Which instrument did Taylor Swift learn as a child, becoming central to her early songwriting?", ["Guitar", "Piano", "Violin", "Drums"], 0),
+  q("Which genre did Taylor Swift's music start in before crossing over to pop?", ["Country", "Rock", "Hip-hop", "Jazz"], 0),
+  q("Taylor Swift's cat Olivia Benson is named after a character from which TV show?", ["Law & Order: SVU", "Doctor Who", "Friends", "Grey's Anatomy"], 0),
+  q("What is the name of Taylor Swift's first cat, referenced in several of her interviews?", ["Meredith", "Olivia", "Benjamin", "Detective"], 0),
+  q("Which NFL team's player has Taylor Swift been publicly linked to since 2023?", ["Kansas City Chiefs (Travis Kelce)", "Philadelphia Eagles", "Dallas Cowboys", "New England Patriots"], 0),
+  q("Which role did Taylor Swift play in the 2019 film adaptation of a famous musical?", ["Bombalurina in Cats", "Sandy in Grease", "Elphaba in Wicked", "Glinda in Wicked"], 0),
+  q("Which Taylor Swift song, written for the film 'Cats', was nominated for an Academy Award?", ["Beautiful Ghosts", "Safe & Sound", "Eyes Open", "Sweeter than Fiction"], 0),
+  q("Which 2020 documentary chronicles Taylor Swift's life and career?", ["Miss Americana", "The Eras Tour", "1989: The Film", "Reputation: The Story"], 0),
+  q("What has Taylor Swift been notably involved in, donating to during floods and other disasters?", ["Disaster relief donations", "Only music education", "Only animal shelters", "Only scholarships"], 0),
+  q("Which programme did Taylor Swift establish to support students financially?", ["Taylor Swift Education Fund", "Swift Scholars Program", "The 1989 Scholarship", "Fearless Fund"], 0),
+  q("Which Taylor Swift album was largely inspired by her move from Nashville to New York City?", ["1989", "Lover", "Red", "Fearless"], 0),
+  q("Which fashion look was Taylor Swift known for during her country-era red carpet appearances?", ["Sundresses and cowboy boots", "Leather jackets", "Ball gowns only", "Sportswear"], 0),
+  q("What nickname do dedicated Taylor Swift fans go by?", ["Swifties", "Directioners", "Beliebers", "Little Monsters"], 0),
+  q("Which Taylor Swift album cover features her lying in a bathtub of flowers?", ["Lover", "1989", "Reputation", "Midnights"], 0),
+  q("Which colour is strongly associated with the 'Red' album era?", ["Red", "Blue", "Purple", "Yellow"], 0),
+  q("Which number does Taylor Swift consider her lucky number, referenced in songs and tour dates?", ["13", "7", "22", "3"], 0),
+  q("Which Taylor Swift album cover features a snake motif reflecting its darker themes?", ["Reputation", "1989", "Lover", "Red"], 0),
+  q("What is the name of Taylor Swift's 2023-2024 world tour spanning her entire discography?", ["The Eras Tour", "The Reputation Tour", "The 1989 Tour", "The Lover Fest Tour"], 0),
+  q("Approximately how many songs did Taylor Swift perform each night on The Eras Tour's setlist?", ["Around 44", "Around 20", "Around 60", "Around 10"], 0),
+  q("Which stadium tour supported the 'reputation' album in 2018?", ["The Reputation Stadium Tour", "The 1989 World Tour", "The Red Tour", "The Eras Tour"], 0),
+  q("Which surprise release strategy did Taylor Swift use for Folklore, breaking from typical promotion?", ["Announced and released within 24 hours", "Released a year after announcement", "Released only on vinyl first", "Released exclusively overseas first"], 0),
+  q("Which dispute led Taylor Swift to begin re-recording her first six albums?", ["A disagreement over ownership of her master recordings", "A copyright lawsuit from another artist", "A record label bankruptcy", "A trademark dispute over her name"], 0),
+  q("Which businessman's acquisition of her masters prompted Taylor Swift's re-recording project?", ["Scooter Braun", "Scott Borchetta", "Simon Cowell", "Clive Davis"], 0),
+  q("Which was the second re-recorded album Taylor Swift released as 'Taylor's Version'?", ["Red (Taylor's Version)", "Speak Now (Taylor's Version)", "1989 (Taylor's Version)", "Fearless (Taylor's Version)"], 0),
+  q("What term describes the bonus songs Taylor Swift adds to re-recorded albums that weren't on the originals?", ["'From the Vault' tracks", "'Deluxe Edition' tracks", "'Extended Play' tracks", "'B-side' tracks"], 0),
+  q("Which Taylor Swift tour became known for its distinct 'eras' segments representing each album?", ["The Eras Tour", "The Fearless Tour", "The Speak Now World Tour", "The Red Tour"], 0),
+  q("Taylor Swift's Eras Tour notably boosted local economies in multiple countries, prompting media coverage of what nickname?", ["Swiftonomics", "Swift Wave", "Era Effect", "Tour Boom"], 0),
+  q("Which fan tradition involves trading handmade bracelets at Eras Tour shows?", ["Friendship bracelet trading", "Ticket stub swapping", "Poster signing", "Flower crown making"], 0),
+  q("Which surprise element did Taylor Swift add to every stop of the Eras Tour, performing rare tracks live?", ["A 'surprise songs' segment", "A costume auction", "An audience singalong contest", "A guest DJ set"], 0),
+  q("Which re-recorded album included the extended 'All Too Well (10 Minute Version)'?", ["Red (Taylor's Version)", "1989 (Taylor's Version)", "Speak Now (Taylor's Version)", "Fearless (Taylor's Version)"], 0),
+  q("Which short film did Taylor Swift write and direct for 'All Too Well (10 Minute Version)'?", ["All Too Well: The Short Film", "Red: The Film", "The Eras Tour: The Film", "Speak Now: The Story"], 0),
+  q("Which two actors starred in Taylor Swift's 'All Too Well' short film?", ["Sadie Sink and Dylan O'Brien", "Zendaya and Tom Holland", "Emma Stone and Ryan Gosling", "Florence Pugh and Timothée Chalamet"], 0),
+  q("Which Taylor Swift album era is associated with a bright pink and blue pastel aesthetic?", ["Lover", "Reputation", "1989", "Red"], 0),
+  q("Which Taylor Swift album era is associated with a moody, snake-and-black aesthetic?", ["Reputation", "Lover", "1989", "Folklore"], 0),
+  q("Which Taylor Swift album era is associated with a cottagecore, cardigan aesthetic?", ["Folklore", "Lover", "1989", "Reputation"], 0),
+  q("Which Taylor Swift album era is associated with a polaroid, bright 1980s pastel aesthetic?", ["1989", "Lover", "Reputation", "Red"], 0),
+  q("Which Taylor Swift album era is associated with a moody, celestial 'Midnights blue' aesthetic?", ["Midnights", "Reputation", "Folklore", "Evermore"], 0),
+];
+
 export function getShuffled(array) {
   const copy = [...array];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -1208,47 +1471,59 @@ export function getShuffled(array) {
 // Question banks don't have hand-tagged difficulty — instead each category's
 // question order is split into rough thirds (easy / medium / hard) so the
 // difficulty filter at setup has something real to filter on.
-function withHeuristicDifficulty(bank) {
-  const tagged = {};
-  for (const [category, list] of Object.entries(bank)) {
-    const n = list.length;
-    tagged[category] = list.map((item, i) => {
-      if (item.difficulty) return item;
-      const difficulty = i < n / 3 ? "easy" : i < (n * 2) / 3 ? "medium" : "hard";
-      return { ...item, difficulty };
-    });
-  }
-  return tagged;
+function withHeuristicDifficultyList(list) {
+  const n = list.length;
+  return list.map((item, i) => {
+    if (item.difficulty) return item;
+    const difficulty = i < n / 3 ? "easy" : i < (n * 2) / 3 ? "medium" : "hard";
+    return { ...item, difficulty };
+  });
 }
 
-// Trivia "themes" a host can pick between at setup — each is a self-contained
-// pack of categories + questions.
-export const TRIVIA_THEMES = [
+// Packs exist purely to group categories for display in the setup UI — every
+// category from every pack is selectable together, regardless of pack.
+export const PACKS = [
+  { id: "australian", label: "Australian" },
+  { id: "world", label: "World / General" },
+  { id: "extra", label: "Extra Topics" },
+  { id: "popmusic", label: "Pop & Taylor Swift" },
+];
+
+// The full flat list of every selectable category, across every pack.
+export const ALL_CATEGORIES = [
+  ...CATEGORIES.map((c) => ({
+    id: `au:${c}`,
+    label: c,
+    pack: "australian",
+    questions: withHeuristicDifficultyList(TRIVIA_BANK[c]),
+  })),
+  ...WORLD_CATEGORIES.map((c) => ({
+    id: `world:${c}`,
+    label: c,
+    pack: "world",
+    questions: withHeuristicDifficultyList(WORLD_TRIVIA_BANK[c]),
+  })),
+  ...EXTRA_CATEGORIES.map((c) => ({
+    id: `extra:${c}`,
+    label: c,
+    pack: "extra",
+    questions: withHeuristicDifficultyList(EXTRA_TRIVIA_BANK[c]),
+  })),
+  { id: "pop:Pop", label: "Pop", pack: "popmusic", questions: withHeuristicDifficultyList(POP_TRIVIA_BANK) },
   {
-    id: "australian",
-    label: "Australian",
-    categories: CATEGORIES,
-    bank: withHeuristicDifficulty(TRIVIA_BANK),
-    questionsPerCategory: MAX_QUESTIONS_PER_CATEGORY,
-  },
-  {
-    id: "world",
-    label: "World / General",
-    categories: WORLD_CATEGORIES,
-    bank: withHeuristicDifficulty(WORLD_TRIVIA_BANK),
-    questionsPerCategory: WORLD_MAX_QUESTIONS_PER_CATEGORY,
-  },
-  {
-    id: "extra",
-    label: "Extra Topics",
-    categories: EXTRA_CATEGORIES,
-    bank: withHeuristicDifficulty(EXTRA_TRIVIA_BANK),
-    questionsPerCategory: EXTRA_MAX_QUESTIONS_PER_CATEGORY,
+    id: "taylor:TaylorSwift",
+    label: "Taylor Swift",
+    pack: "popmusic",
+    questions: withHeuristicDifficultyList(TAYLOR_SWIFT_TRIVIA_BANK),
   },
 ];
 
-export function getTheme(themeId) {
-  return TRIVIA_THEMES.find((t) => t.id === themeId) || TRIVIA_THEMES[0];
+export function getCategoryEntry(categoryId) {
+  return ALL_CATEGORIES.find((c) => c.id === categoryId);
+}
+
+export function getCategoriesByPack(packId) {
+  return ALL_CATEGORIES.filter((c) => c.pack === packId);
 }
 
 /**
@@ -1276,36 +1551,45 @@ export function buildCustomGame(questions, randomise, perRound) {
 }
 
 /**
- * @param {string} themeId
- * @param {boolean} randomise
- * @param {number} numRounds
- * @param {number} questionsPerRound
- * @param {"any"|"easy"|"medium"|"hard"} difficulty - filters the pool per
- *   category before picking questions; falls back to the unfiltered pool if
- *   a category doesn't have enough questions at that difficulty.
+ * Builds a game with one round per given category id, in the order supplied.
+ * Used for all three selection modes (host resolves which category ids to
+ * pass in beforehand: manually picked, randomly sampled, or assigned per round).
+ * @param {string[]} categoryIds - ids from ALL_CATEGORIES, one per round.
+ * @param {object} opts
+ * @param {number} [opts.questionsPerRound]
+ * @param {"any"|"easy"|"medium"|"hard"} [opts.difficulty] - filters each
+ *   category's pool before picking questions; falls back to the unfiltered
+ *   pool if a category doesn't have enough questions at that difficulty.
+ * @param {boolean} [opts.shuffleQuestionOrder] - shuffle each round's
+ *   question order instead of using bank order.
  */
-export function buildTriviaGame(themeId, randomise, numRounds = 3, questionsPerRound = 10, difficulty = "any") {
-  const theme = getTheme(themeId);
-  const rounds = Math.min(Math.max(1, numRounds), theme.categories.length);
-  const perRound = Math.min(Math.max(1, questionsPerRound), theme.questionsPerCategory);
+export function buildGameFromCategoryIds(categoryIds, opts = {}) {
+  const { questionsPerRound = 10, difficulty = "any", shuffleQuestionOrder = false } = opts;
+  const perRound = Math.max(1, questionsPerRound);
 
-  const categories = randomise
-    ? getShuffled(theme.categories).slice(0, rounds)
-    : theme.categories.slice(0, rounds);
+  return categoryIds.map((categoryId, roundIndex) => {
+    const entry = getCategoryEntry(categoryId);
+    if (!entry) return { category: "Unknown", questions: [] };
 
-  return categories.map((category) => {
-    let questions = theme.bank[category];
+    let pool = entry.questions;
     if (difficulty !== "any") {
-      const filtered = questions.filter((qn) => qn.difficulty === difficulty);
-      if (filtered.length > 0) questions = filtered;
+      const filtered = pool.filter((qn) => qn.difficulty === difficulty);
+      if (filtered.length > 0) pool = filtered;
     }
-    const ordered = randomise ? getShuffled(questions) : questions;
+    const ordered = shuffleQuestionOrder ? getShuffled(pool) : pool;
+
     return {
-      category,
+      category: entry.label,
       questions: ordered.slice(0, perRound).map((qn, idx) => ({
-        id: `${theme.id}-${category}-${idx}`,
+        id: `${categoryId}-${roundIndex}-${idx}`,
         ...qn,
       })),
     };
   });
+}
+
+/** Picks `numRounds` distinct random category ids from the entire pool. */
+export function pickRandomCategoryIds(numRounds) {
+  const pool = ALL_CATEGORIES.map((c) => c.id);
+  return getShuffled(pool).slice(0, Math.min(Math.max(1, numRounds), pool.length));
 }

@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useRoom, createRoomRow, updateRoom, awardScores, removePlayer, getResumableRoom } from "../hooks/useRoom";
 import { generateRoomCode, generateHostSecret, ALPHABET } from "../utils/roomCode";
-import { buildTriviaGame, buildCustomGame, TRIVIA_THEMES, getTheme } from "../data/triviaQuestions";
-import { parseCustomQuestions } from "../utils/csvQuestions";
+import { useQuestionSetup } from "../hooks/useQuestionSetup";
 import { saveHostSession, clearHostSession } from "../utils/hostSession";
 import { playTick, playDrumroll } from "../utils/sound";
 import ThemeSelector from "../components/ThemeSelector";
+import QuestionSetupFields from "../components/QuestionSetupFields";
 import Scoreboard from "../components/Scoreboard";
 import ScoreboardDrawer from "../components/ScoreboardDrawer";
 import QuestionCard from "../components/QuestionCard";
@@ -16,12 +16,6 @@ const QUESTION_SECONDS = 15;
 const REVEAL_SECONDS = 5;
 const CODE_LENGTH = 4;
 const CODE_REGEX = new RegExp(`^[${ALPHABET}]{${CODE_LENGTH}}$`);
-const DIFFICULTIES = [
-  { id: "any", label: "Any" },
-  { id: "easy", label: "Easy" },
-  { id: "medium", label: "Medium" },
-  { id: "hard", label: "Hard" },
-];
 
 function sanitiseCodeInput(value) {
   return value
@@ -37,15 +31,9 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
   const [roomCode, setRoomCode] = useState(resumeCode || null);
   const [desiredCode, setDesiredCode] = useState(() => generateRoomCode(CODE_LENGTH));
   const [codeError, setCodeError] = useState(null);
-  const [randomise, setRandomise] = useState(false);
-  const [numRounds, setNumRounds] = useState(3);
-  const [questionsPerRound, setQuestionsPerRound] = useState(10);
-  const [questionSource, setQuestionSource] = useState("bank"); // bank | custom
-  const [triviaTheme, setTriviaTheme] = useState(TRIVIA_THEMES[0].id);
-  const [difficulty, setDifficulty] = useState("any");
   const [gameMode, setGameMode] = useState("read"); // read | party
-  const [customCsv, setCustomCsv] = useState("");
   const [hostSecret] = useState(generateHostSecret());
+  const setup = useQuestionSetup();
   const [creating, setCreating] = useState(false);
   const [timeLeft, setTimeLeft] = useState(QUESTION_SECONDS);
   const [revealTimeLeft, setRevealTimeLeft] = useState(REVEAL_SECONDS);
@@ -57,23 +45,6 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
   const lastTickRef = useRef(null);
 
   const { room, players, answers, reactions } = useRoom(roomCode);
-
-  const { questions: customQuestions, errors: customErrors } = useMemo(
-    () => parseCustomQuestions(customCsv),
-    [customCsv]
-  );
-
-  const activeTheme = useMemo(() => getTheme(triviaTheme), [triviaTheme]);
-  const maxRoundsForTheme = activeTheme.categories.length;
-  const maxQuestionsForTheme = activeTheme.questionsPerCategory;
-
-  // Clamp rounds/questions-per-round down if they exceed what the newly
-  // selected theme can supply.
-  useEffect(() => {
-    setNumRounds((r) => Math.min(r, maxRoundsForTheme));
-    setQuestionsPerRound((q) => Math.min(q, maxQuestionsForTheme));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [triviaTheme]);
 
   // If we arrived with a resumeCode (from the "Resume hosting" button on
   // Home), confirm the room's still alive, then drop straight into it.
@@ -102,22 +73,30 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
       setCodeError(`Room code must be exactly ${CODE_LENGTH} letters (A-Z, no I or O).`);
       return;
     }
-    if (questionSource === "custom" && (customQuestions.length === 0 || customErrors.length > 0)) {
+    if (!setup.isReady) {
       setCodeError(null);
-      alert("Fix the issues in your pasted questions before creating the room.");
+      alert(
+        setup.questionSource === "custom"
+          ? "Fix the issues in your pasted questions before creating the room."
+          : "Finish setting up your categories before creating the room."
+      );
       return;
     }
     setCodeError(null);
     setCreating(true);
-    const game =
-      questionSource === "custom"
-        ? buildCustomGame(customQuestions, randomise, questionsPerRound)
-        : buildTriviaGame(triviaTheme, randomise, numRounds, questionsPerRound, difficulty);
+    const game = setup.buildGame();
     try {
       await createRoomRow({
         code,
         hostSecret,
-        settings: { theme, randomise, numRounds, questionsPerRound, questionSource, triviaTheme, difficulty, gameMode },
+        settings: {
+          theme,
+          questionSource: setup.questionSource,
+          categoryMode: setup.categoryMode,
+          difficulty: setup.difficulty,
+          shuffleQuestionOrder: setup.shuffleQuestionOrder,
+          gameMode,
+        },
         game,
       });
       saveHostSession(code);
@@ -312,95 +291,7 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
           </p>
           <ThemeSelector value={theme} onChange={setTheme} />
 
-          <p className="text-secondary" style={{ margin: "20px 0 8px" }}>
-            Question source
-          </p>
-          <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
-            <button
-              type="button"
-              className={`neu-button ${questionSource === "bank" ? "neu-button-accent" : ""}`}
-              style={{ flex: 1 }}
-              onClick={() => setQuestionSource("bank")}
-            >
-              Trivia bank
-            </button>
-            <button
-              type="button"
-              className={`neu-button ${questionSource === "custom" ? "neu-button-accent" : ""}`}
-              style={{ flex: 1 }}
-              onClick={() => setQuestionSource("custom")}
-            >
-              My own questions
-            </button>
-          </div>
-
-          {questionSource === "bank" ? (
-            <>
-              <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
-                {TRIVIA_THEMES.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    className={`neu-button ${triviaTheme === t.id ? "neu-button-accent" : ""}`}
-                    style={{ flex: 1 }}
-                    onClick={() => setTriviaTheme(t.id)}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <div className="neu-card-inset" style={{ marginBottom: 20 }}>
-                <p style={{ margin: 0 }}>
-                  {activeTheme.label} trivia bank — {activeTheme.categories.length} categories,{" "}
-                  {activeTheme.questionsPerCategory} questions each.
-                </p>
-              </div>
-
-              <p className="text-secondary" style={{ marginBottom: 8 }}>
-                Difficulty
-              </p>
-              <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
-                {DIFFICULTIES.map((d) => (
-                  <button
-                    key={d.id}
-                    type="button"
-                    className={`neu-button ${difficulty === d.id ? "neu-button-accent" : ""}`}
-                    style={{ flex: 1, padding: "10px 8px" }}
-                    onClick={() => setDifficulty(d.id)}
-                  >
-                    {d.label}
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div style={{ marginBottom: 20 }}>
-              <p className="text-secondary" style={{ margin: "0 0 8px", fontSize: 13 }}>
-                One question per line — copy straight from a spreadsheet with columns: Question,
-                Option A, Option B, Option C, Option D, Correct (A–D). Typing by hand? Comma-separate
-                the same 6 fields (avoid commas inside the question text).
-              </p>
-              <textarea
-                className="neu-input"
-                style={{ minHeight: 140, fontFamily: "monospace", fontSize: 13, resize: "vertical" }}
-                placeholder={"What is the capital of Australia?,Sydney,Melbourne,Canberra,Brisbane,C"}
-                value={customCsv}
-                onChange={(e) => setCustomCsv(e.target.value)}
-              />
-              <p className="text-secondary" style={{ marginTop: 8, marginBottom: 0, fontSize: 13 }}>
-                {customQuestions.length > 0 &&
-                  customErrors.length === 0 &&
-                  `✓ ${customQuestions.length} question${customQuestions.length === 1 ? "" : "s"} ready.`}
-              </p>
-              {customErrors.length > 0 && (
-                <ul style={{ color: "var(--danger)", fontSize: 13, marginTop: 8, paddingLeft: 18 }}>
-                  {customErrors.map((err, i) => (
-                    <li key={i}>{err}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+          <QuestionSetupFields setup={setup} />
 
           <p className="text-secondary" style={{ marginBottom: 8 }}>
             Room code
@@ -431,63 +322,6 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
           {codeError && (
             <p style={{ color: "var(--danger)", marginTop: 0, marginBottom: 20 }}>{codeError}</p>
           )}
-
-          <div style={{ display: "flex", gap: 14, marginBottom: 20 }}>
-            {questionSource === "bank" && (
-              <label style={{ flex: 1 }}>
-                <span className="text-secondary" style={{ display: "block", marginBottom: 6 }}>
-                  Rounds
-                </span>
-                <select
-                  className="neu-input"
-                  value={numRounds}
-                  onChange={(e) => setNumRounds(Number(e.target.value))}
-                >
-                  {Array.from({ length: Math.min(10, maxRoundsForTheme) }, (_, i) => i + 1).map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <label style={{ flex: 1 }}>
-              <span className="text-secondary" style={{ display: "block", marginBottom: 6 }}>
-                Questions / round
-              </span>
-              <select
-                className="neu-input"
-                value={questionsPerRound}
-                onChange={(e) => setQuestionsPerRound(Number(e.target.value))}
-              >
-                {Array.from(
-                  { length: Math.min(20, questionSource === "bank" ? maxQuestionsForTheme : 20) },
-                  (_, i) => i + 1
-                ).map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <p className="text-secondary" style={{ marginTop: -12, marginBottom: 20 }}>
-            {questionSource === "bank"
-              ? `${numRounds} round${numRounds === 1 ? "" : "s"} of ${questionsPerRound} question${questionsPerRound === 1 ? "" : "s"} — ${numRounds * questionsPerRound} questions total.`
-              : customQuestions.length > 0
-                ? `${Math.ceil(customQuestions.length / questionsPerRound)} round${Math.ceil(customQuestions.length / questionsPerRound) === 1 ? "" : "s"} of up to ${questionsPerRound} questions — ${customQuestions.length} questions total.`
-                : "Paste your questions above to see round breakdown."}
-          </p>
-
-          <label style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
-            <input
-              type="checkbox"
-              checked={randomise}
-              onChange={(e) => setRandomise(e.target.checked)}
-              style={{ width: 18, height: 18 }}
-            />
-            Randomise categories &amp; question order
-          </label>
 
           <p className="text-secondary" style={{ marginBottom: 8 }}>
             Game mode
