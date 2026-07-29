@@ -5,7 +5,8 @@ A phone-controller party game hub, built weekend-project style. Host displays th
 ## What's built so far
 
 - Room create/join plumbing (Supabase Realtime) — host and player screens stay in sync live
-- Trivia: two built-in question packs — Australian (300 questions/10 categories) and World/General (200 questions/8 categories) — pick the pack, rounds, and questions-per-round at setup (plus a "Randomise categories & order" toggle)
+- Trivia: three built-in question packs — Australian (300 questions/10 categories), World/General (200 questions/8 categories), and Extra Topics (Music, Technology, Literature & Language, Animals & Nature — 150 questions each). Pick the pack, difficulty (Any/Easy/Medium/Hard), rounds, and questions-per-round at setup (plus a "Randomise categories & order" toggle)
+- The question's category is shown on-screen during play (host and players)
 - Two game modes: **Read it yourself** (players read the question and options on their phone) or **Party mode** (host reads the question and A/B/C/D choices aloud; phones just show four unlabelled buttons until reveal)
 - Live scoring with a speed bonus (faster correct answers score more)
 - 4 neumorphism themes, switchable in Host setup
@@ -16,6 +17,12 @@ A phone-controller party game hub, built weekend-project style. Host displays th
 - "End game" control so the host can end the game for everyone at any time
 - End-of-game recap: every player gets a list of each question, their answer, and the correct answer
 - **Play solo**: a local single-player mode from the home screen — no room, no other players needed
+- Streak bonus: consecutive correct answers earn extra points on top of the speed bonus, shown as a 🔥 next to the player's name
+- QR code on the host's lobby screen — players can scan to join instead of typing the room code
+- Host reconnect: refreshing or closing the host tab mid-game offers a "Resume hosting" button back on the home screen
+- Host can kick a player from the lobby (✕ next to their name)
+- Lobby emoji reactions — players tap an emoji that pops up briefly on the host screen
+- Lightweight sound effects (countdown tick, reveal drumroll, correct/wrong chime) — synthesized, no audio files
 
 ## 1. Create a Supabase project
 
@@ -67,11 +74,15 @@ Question, Option A, Option B, Option C, Option D, Correct letter (A-D)
 
 Easiest way: type them into a spreadsheet (Question / A / B / C / D / Correct columns) and copy-paste the cells straight into the box — spreadsheet copies paste as tab-separated, which is handled automatically. Typing by hand works too with commas, just avoid commas inside the question text itself. Bad rows are flagged with a line number before you can create the room.
 
+## Updating an existing Supabase project
+
+`supabase/schema.sql` picked up a new `streak` column on `players` and a couple of RLS policies (kicking a player needs a delete policy; changing an answer needs an update policy). It's safe to re-run the whole file any time — re-open the SQL editor for your project and paste it in again, it drops and recreates policies and only adds the column if it's missing.
+
 ## Known weekend-build limitations (worth knowing, not blocking)
 
 - No auth — the room code is the only "security". Fine for friends in a room, not for a public untrusted app.
 - The full question set (including correct answers) is stored on the room row players can technically read via the Supabase client — fine for a casual game, not tamper-proof against a determined player poking devtools.
-- Host reconnect isn't handled specially — if the host refreshes mid-game, they'll need to re-enter via **Host a game** (this creates a *new* room rather than resuming — a nice next improvement would be "resume with room code").
+- Difficulty tags aren't hand-graded — each category's question order is split into rough thirds (easy/medium/hard) rather than judged question-by-question, so treat it as a rough dial, not a precise rating.
 
 ## Next games to add (per our plan)
 

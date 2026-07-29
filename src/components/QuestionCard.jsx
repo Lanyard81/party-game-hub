@@ -2,6 +2,7 @@ const LETTERS = ["A", "B", "C", "D"];
 
 export default function QuestionCard({
   question,
+  category,
   round,
   roundTotal,
   questionNumber,
@@ -17,6 +18,7 @@ export default function QuestionCard({
     <div className="neu-card container-narrow">
       <div className="eyebrow" style={{ marginBottom: 8 }}>
         Round {round + 1} of {roundTotal} · Question {questionNumber + 1} of {questionTotal}
+        {category ? ` · ${category}` : ""}
       </div>
       {spoiler ? (
         <p className="text-secondary" style={{ marginBottom: 20 }}>

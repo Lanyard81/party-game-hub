@@ -1,17 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRoom, createRoomRow, updateRoom, awardScores } from "../hooks/useRoom";
+import QRCode from "qrcode";
+import { useRoom, createRoomRow, updateRoom, awardScores, removePlayer, getResumableRoom } from "../hooks/useRoom";
 import { generateRoomCode, generateHostSecret, ALPHABET } from "../utils/roomCode";
 import { buildTriviaGame, buildCustomGame, TRIVIA_THEMES, getTheme } from "../data/triviaQuestions";
 import { parseCustomQuestions } from "../utils/csvQuestions";
+import { saveHostSession, clearHostSession } from "../utils/hostSession";
+import { playTick, playDrumroll } from "../utils/sound";
 import ThemeSelector from "../components/ThemeSelector";
 import Scoreboard from "../components/Scoreboard";
 import ScoreboardDrawer from "../components/ScoreboardDrawer";
 import QuestionCard from "../components/QuestionCard";
+import ReactionToasts from "../components/ReactionToasts";
 
 const QUESTION_SECONDS = 15;
 const REVEAL_SECONDS = 5;
 const CODE_LENGTH = 4;
 const CODE_REGEX = new RegExp(`^[${ALPHABET}]{${CODE_LENGTH}}$`);
+const DIFFICULTIES = [
+  { id: "any", label: "Any" },
+  { id: "easy", label: "Easy" },
+  { id: "medium", label: "Medium" },
+  { id: "hard", label: "Hard" },
+];
 
 function sanitiseCodeInput(value) {
   return value
@@ -22,9 +32,9 @@ function sanitiseCodeInput(value) {
     .join("");
 }
 
-export default function Host({ theme, setTheme, onExit }) {
-  const [stage, setStage] = useState("setup"); // setup | live
-  const [roomCode, setRoomCode] = useState(null);
+export default function Host({ theme, setTheme, onExit, resumeCode }) {
+  const [stage, setStage] = useState(resumeCode ? "resuming" : "setup"); // setup | resuming | live
+  const [roomCode, setRoomCode] = useState(resumeCode || null);
   const [desiredCode, setDesiredCode] = useState(() => generateRoomCode(CODE_LENGTH));
   const [codeError, setCodeError] = useState(null);
   const [randomise, setRandomise] = useState(false);
@@ -32,6 +42,7 @@ export default function Host({ theme, setTheme, onExit }) {
   const [questionsPerRound, setQuestionsPerRound] = useState(10);
   const [questionSource, setQuestionSource] = useState("bank"); // bank | custom
   const [triviaTheme, setTriviaTheme] = useState(TRIVIA_THEMES[0].id);
+  const [difficulty, setDifficulty] = useState("any");
   const [gameMode, setGameMode] = useState("read"); // read | party
   const [customCsv, setCustomCsv] = useState("");
   const [hostSecret] = useState(generateHostSecret());
@@ -39,11 +50,13 @@ export default function Host({ theme, setTheme, onExit }) {
   const [timeLeft, setTimeLeft] = useState(QUESTION_SECONDS);
   const [revealTimeLeft, setRevealTimeLeft] = useState(REVEAL_SECONDS);
   const [lastGains, setLastGains] = useState({});
+  const [qrDataUrl, setQrDataUrl] = useState(null);
 
   const revealTriggeredRef = useRef(false);
   const advancingRef = useRef(false);
+  const lastTickRef = useRef(null);
 
-  const { room, players, answers } = useRoom(roomCode);
+  const { room, players, answers, reactions } = useRoom(roomCode);
 
   const { questions: customQuestions, errors: customErrors } = useMemo(
     () => parseCustomQuestions(customCsv),
@@ -62,6 +75,27 @@ export default function Host({ theme, setTheme, onExit }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [triviaTheme]);
 
+  // If we arrived with a resumeCode (from the "Resume hosting" button on
+  // Home), confirm the room's still alive, then drop straight into it.
+  useEffect(() => {
+    if (!resumeCode) return;
+    let cancelled = false;
+    getResumableRoom(resumeCode).then((found) => {
+      if (cancelled) return;
+      if (found) {
+        setStage("live");
+      } else {
+        clearHostSession();
+        setRoomCode(null);
+        setStage("setup");
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeCode]);
+
   const handleCreate = async () => {
     const code = desiredCode;
     if (!CODE_REGEX.test(code)) {
@@ -78,14 +112,15 @@ export default function Host({ theme, setTheme, onExit }) {
     const game =
       questionSource === "custom"
         ? buildCustomGame(customQuestions, randomise, questionsPerRound)
-        : buildTriviaGame(triviaTheme, randomise, numRounds, questionsPerRound);
+        : buildTriviaGame(triviaTheme, randomise, numRounds, questionsPerRound, difficulty);
     try {
       await createRoomRow({
         code,
         hostSecret,
-        settings: { theme, randomise, numRounds, questionsPerRound, questionSource, triviaTheme, gameMode },
+        settings: { theme, randomise, numRounds, questionsPerRound, questionSource, triviaTheme, difficulty, gameMode },
         game,
       });
+      saveHostSession(code);
       setRoomCode(code);
       setStage("live");
     } catch (e) {
@@ -99,6 +134,19 @@ export default function Host({ theme, setTheme, onExit }) {
     }
   };
 
+  // Generate a QR code for the join URL once we have a room code, so players
+  // can scan instead of typing the code.
+  useEffect(() => {
+    if (!roomCode) {
+      setQrDataUrl(null);
+      return;
+    }
+    const url = `${window.location.origin}${window.location.pathname}?code=${roomCode}`;
+    QRCode.toDataURL(url, { width: 220, margin: 1 })
+      .then(setQrDataUrl)
+      .catch(() => setQrDataUrl(null));
+  }, [roomCode]);
+
   const currentQuestion = useMemo(() => {
     if (!room?.game) return null;
     const round = room.game[room.current_round];
@@ -110,6 +158,7 @@ export default function Host({ theme, setTheme, onExit }) {
   useEffect(() => {
     revealTriggeredRef.current = false;
     advancingRef.current = false;
+    lastTickRef.current = null;
   }, [room?.current_round, room?.current_question]);
 
   const startGame = async () => {
@@ -125,6 +174,7 @@ export default function Host({ theme, setTheme, onExit }) {
   const revealAnswer = async () => {
     if (!room || !currentQuestion || room.status !== "playing" || revealTriggeredRef.current) return;
     revealTriggeredRef.current = true;
+    playDrumroll();
     const gains = await awardScores({
       roomCode,
       roundIndex: room.current_round,
@@ -148,6 +198,10 @@ export default function Host({ theme, setTheme, onExit }) {
       const elapsed = (Date.now() - new Date(room.question_started_at).getTime()) / 1000;
       const remaining = Math.max(0, Math.round(QUESTION_SECONDS - elapsed));
       setTimeLeft(remaining);
+      if (remaining !== lastTickRef.current) {
+        lastTickRef.current = remaining;
+        if (remaining > 0 && remaining <= 5) playTick();
+      }
       if (remaining <= 0) revealAnswer();
     };
     tick();
@@ -167,6 +221,7 @@ export default function Host({ theme, setTheme, onExit }) {
 
     if (isLastInRound && isLastRound) {
       await updateRoom(roomCode, { status: "finished" });
+      clearHostSession();
       return;
     }
 
@@ -205,6 +260,21 @@ export default function Host({ theme, setTheme, onExit }) {
   const handleEndGame = async () => {
     if (!window.confirm("End the game for everyone? This can't be undone.")) return;
     await updateRoom(roomCode, { status: "finished" });
+    clearHostSession();
+  };
+
+  const handleDone = () => {
+    clearHostSession();
+    onExit();
+  };
+
+  const handleKick = async (playerId, name) => {
+    if (!window.confirm(`Remove ${name} from the game?`)) return;
+    try {
+      await removePlayer(playerId);
+    } catch (e) {
+      alert(`Couldn't remove player: ${e.message}`);
+    }
   };
 
   const answeredCount = useMemo(() => {
@@ -221,6 +291,14 @@ export default function Host({ theme, setTheme, onExit }) {
     if (answeredCount >= players.length) revealAnswer();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answeredCount, players.length, room?.status]);
+
+  if (stage === "resuming") {
+    return (
+      <div className="app-shell">
+        <p>Reconnecting to your game…</p>
+      </div>
+    );
+  }
 
   if (stage === "setup") {
     return (
@@ -276,6 +354,23 @@ export default function Host({ theme, setTheme, onExit }) {
                   {activeTheme.label} trivia bank — {activeTheme.categories.length} categories,{" "}
                   {activeTheme.questionsPerCategory} questions each.
                 </p>
+              </div>
+
+              <p className="text-secondary" style={{ marginBottom: 8 }}>
+                Difficulty
+              </p>
+              <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+                {DIFFICULTIES.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    className={`neu-button ${difficulty === d.id ? "neu-button-accent" : ""}`}
+                    style={{ flex: 1, padding: "10px 8px" }}
+                    onClick={() => setDifficulty(d.id)}
+                  >
+                    {d.label}
+                  </button>
+                ))}
               </div>
             </>
           ) : (
@@ -450,11 +545,19 @@ export default function Host({ theme, setTheme, onExit }) {
           <div className="eyebrow">Room code</div>
           <div className="room-code">{roomCode}</div>
           <p className="text-secondary">Players open the app and enter this code to join.</p>
+          {qrDataUrl && (
+            <img
+              src={qrDataUrl}
+              alt={`QR code to join room ${roomCode}`}
+              style={{ width: 160, height: 160, marginTop: 12, borderRadius: 12 }}
+            />
+          )}
         </div>
-        <Scoreboard players={players} />
+        <Scoreboard players={players} onKick={handleKick} />
         <button className="neu-button neu-button-accent" onClick={startGame} disabled={players.length === 0}>
           {players.length === 0 ? "Waiting for players…" : `Start game (${players.length} joined)`}
         </button>
+        <ReactionToasts reactions={reactions} />
       </div>
     );
   }
@@ -464,7 +567,7 @@ export default function Host({ theme, setTheme, onExit }) {
       <div className="app-shell">
         <h1>Final scores</h1>
         <Scoreboard players={players} />
-        <button className="neu-button neu-button-accent" onClick={onExit}>
+        <button className="neu-button neu-button-accent" onClick={handleDone}>
           Done
         </button>
       </div>
@@ -491,6 +594,7 @@ export default function Host({ theme, setTheme, onExit }) {
           )}
           <QuestionCard
             question={currentQuestion}
+            category={room.game[room.current_round].category}
             round={room.current_round}
             roundTotal={room.game.length}
             questionNumber={room.current_question}
@@ -516,6 +620,7 @@ export default function Host({ theme, setTheme, onExit }) {
         )}
       </div>
       <ScoreboardDrawer players={players} highlightGains={lastGains} />
+      <ReactionToasts reactions={reactions} />
     </div>
   );
 }

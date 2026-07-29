@@ -247,6 +247,44 @@ h3 {
   color: var(--danger);
 }
 
+@keyframes reaction-pop {
+  from {
+    transform: translateY(10px) scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.player-row-kick {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 2px 8px;
+  margin-left: 8px;
+  border-radius: 8px;
+}
+
+.player-row-kick:hover {
+  color: var(--danger);
+}
+
+.reaction-picker {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.reaction-picker button {
+  font-size: 22px;
+  padding: 10px 14px;
+}
+
 .scoreboard-tab {
   position: fixed;
   top: 50%;

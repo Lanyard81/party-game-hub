@@ -1,19 +1,26 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRoom, joinRoomAsPlayer, submitAnswer } from "../hooks/useRoom";
+import { playCorrect, playWrong } from "../utils/sound";
 import QuestionCard from "../components/QuestionCard";
 import Scoreboard from "../components/Scoreboard";
 import AnswerRecap from "../components/AnswerRecap";
+import ReactionToasts from "../components/ReactionToasts";
 
-export default function Play({ onExit }) {
+const REACTION_EMOJIS = ["👍", "❤️", "😂", "🎉", "😮"];
+
+export default function Play({ onExit, initialCode = "" }) {
   const [stage, setStage] = useState("join"); // join | in-room
-  const [codeInput, setCodeInput] = useState("");
+  const [codeInput, setCodeInput] = useState(initialCode);
   const [nameInput, setNameInput] = useState("");
   const [roomCode, setRoomCode] = useState(null);
   const [player, setPlayer] = useState(null);
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState(null);
 
-  const { room, players, answers } = useRoom(roomCode);
+  const soundPlayedForRef = useRef(null);
+  const everSeenSelfRef = useRef(false);
+
+  const { room, players, answers, reactions, sendReaction } = useRoom(roomCode);
 
   const handleJoin = async (e) => {
     e.preventDefault();
@@ -65,6 +72,17 @@ export default function Play({ onExit }) {
     }
   };
 
+  // Play a correct/wrong chime once per question, right when it's revealed.
+  useEffect(() => {
+    if (!room || room.status !== "reveal" || !currentQuestion) return;
+    const key = `${room.current_round}-${room.current_question}`;
+    if (soundPlayedForRef.current === key) return;
+    soundPlayedForRef.current = key;
+    const correct = myAnswerForCurrent && myAnswerForCurrent.option_index === currentQuestion.correctIndex;
+    if (correct) playCorrect();
+    else playWrong();
+  }, [room?.status, room?.current_round, room?.current_question, currentQuestion, myAnswerForCurrent]);
+
   const myRecap = useMemo(() => {
     if (!room?.game) return [];
     const myAnswers = answers.filter((a) => a.player_id === player?.id);
@@ -80,6 +98,11 @@ export default function Play({ onExit }) {
       })
     );
   }, [room, answers, player]);
+
+  const amInPlayerList = !!player && players.some((p) => p.id === player.id);
+  if (amInPlayerList) everSeenSelfRef.current = true;
+  const wasKicked =
+    stage === "in-room" && room && room.status !== "finished" && everSeenSelfRef.current && !amInPlayerList;
 
   if (stage === "join") {
     return (
@@ -123,6 +146,20 @@ export default function Play({ onExit }) {
     );
   }
 
+  if (wasKicked) {
+    return (
+      <div className="app-shell">
+        <div className="neu-card container-narrow" style={{ textAlign: "center" }}>
+          <div className="eyebrow">You've left the game</div>
+          <p className="text-secondary">The host removed you from this room.</p>
+        </div>
+        <button className="neu-button neu-button-accent" onClick={onExit}>
+          Done
+        </button>
+      </div>
+    );
+  }
+
   if (room.status === "lobby") {
     return (
       <div className="app-shell">
@@ -131,6 +168,19 @@ export default function Play({ onExit }) {
           <h2 style={{ margin: "8px 0" }}>{player.name}</h2>
           <p className="text-secondary">Waiting for the host to start the game…</p>
         </div>
+        <div className="reaction-picker">
+          {REACTION_EMOJIS.map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              className="neu-button"
+              onClick={() => sendReaction(emoji, player.name)}
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+        <ReactionToasts reactions={reactions} />
       </div>
     );
   }
@@ -153,6 +203,7 @@ export default function Play({ onExit }) {
       {currentQuestion && (
         <QuestionCard
           question={currentQuestion}
+          category={room.game[room.current_round].category}
           round={room.current_round}
           roundTotal={room.game.length}
           questionNumber={room.current_question}

@@ -1,16 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildTriviaGame, buildCustomGame, TRIVIA_THEMES, getTheme } from "../data/triviaQuestions";
 import { parseCustomQuestions } from "../utils/csvQuestions";
+import { playTick, playDrumroll, playCorrect, playWrong } from "../utils/sound";
 import ThemeSelector from "../components/ThemeSelector";
 import QuestionCard from "../components/QuestionCard";
 import AnswerRecap from "../components/AnswerRecap";
 
 const QUESTION_SECONDS = 15;
 const REVEAL_SECONDS = 4;
+const DIFFICULTIES = [
+  { id: "any", label: "Any" },
+  { id: "easy", label: "Easy" },
+  { id: "medium", label: "Medium" },
+  { id: "hard", label: "Hard" },
+];
+const MAX_STREAK_BONUS_LEVELS = 5;
+const STREAK_BONUS_PER_LEVEL = 50;
 
 export default function Solo({ theme, setTheme, onExit }) {
   const [stage, setStage] = useState("setup"); // setup | playing | reveal | finished
   const [triviaTheme, setTriviaTheme] = useState(TRIVIA_THEMES[0].id);
+  const [difficulty, setDifficulty] = useState("any");
   const [questionSource, setQuestionSource] = useState("bank");
   const [customCsv, setCustomCsv] = useState("");
   const [randomise, setRandomise] = useState(false);
@@ -22,6 +32,7 @@ export default function Solo({ theme, setTheme, onExit }) {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [lastGain, setLastGain] = useState(0);
   const [log, setLog] = useState([]);
   const [timeLeft, setTimeLeft] = useState(QUESTION_SECONDS);
@@ -30,6 +41,7 @@ export default function Solo({ theme, setTheme, onExit }) {
 
   const revealTriggeredRef = useRef(false);
   const advancingRef = useRef(false);
+  const lastTickRef = useRef(null);
 
   const { questions: customQuestions, errors: customErrors } = useMemo(
     () => parseCustomQuestions(customCsv),
@@ -56,6 +68,7 @@ export default function Solo({ theme, setTheme, onExit }) {
   useEffect(() => {
     revealTriggeredRef.current = false;
     advancingRef.current = false;
+    lastTickRef.current = null;
   }, [currentRound, currentQuestion]);
 
   const handleStart = () => {
@@ -66,11 +79,12 @@ export default function Solo({ theme, setTheme, onExit }) {
     const g =
       questionSource === "custom"
         ? buildCustomGame(customQuestions, randomise, questionsPerRound)
-        : buildTriviaGame(triviaTheme, randomise, numRounds, questionsPerRound);
+        : buildTriviaGame(triviaTheme, randomise, numRounds, questionsPerRound, difficulty);
     setGame(g);
     setCurrentRound(0);
     setCurrentQuestion(0);
     setScore(0);
+    setStreak(0);
     setLog([]);
     setSelectedIndex(null);
     setQuestionStartedAt(Date.now());
@@ -80,10 +94,22 @@ export default function Solo({ theme, setTheme, onExit }) {
   const handleReveal = () => {
     if (stage !== "playing" || !currentQ || revealTriggeredRef.current) return;
     revealTriggeredRef.current = true;
+    playDrumroll();
     const elapsed = Math.max(0, (Date.now() - questionStartedAt) / 1000);
     const bonus = Math.max(0, 1 - elapsed / QUESTION_SECONDS);
     const correct = selectedIndex === currentQ.correctIndex;
-    const gained = correct && selectedIndex != null ? Math.round(500 + 500 * bonus) : 0;
+    let gained = 0;
+    if (correct && selectedIndex != null) {
+      const speedPoints = Math.round(500 + 500 * bonus);
+      const newStreak = streak + 1;
+      const streakBonus = Math.min(newStreak - 1, MAX_STREAK_BONUS_LEVELS) * STREAK_BONUS_PER_LEVEL;
+      gained = speedPoints + streakBonus;
+      setStreak(newStreak);
+      playCorrect();
+    } else {
+      setStreak(0);
+      playWrong();
+    }
     setScore((s) => s + gained);
     setLastGain(gained);
     setLog((l) => [
@@ -99,6 +125,10 @@ export default function Solo({ theme, setTheme, onExit }) {
       const elapsed = (Date.now() - questionStartedAt) / 1000;
       const remaining = Math.max(0, Math.round(QUESTION_SECONDS - elapsed));
       setTimeLeft(remaining);
+      if (remaining !== lastTickRef.current) {
+        lastTickRef.current = remaining;
+        if (remaining > 0 && remaining <= 5) playTick();
+      }
       if (remaining <= 0) handleReveal();
     };
     tick();
@@ -198,6 +228,23 @@ export default function Solo({ theme, setTheme, onExit }) {
                   {activeTheme.label} trivia bank — {activeTheme.categories.length} categories,{" "}
                   {activeTheme.questionsPerCategory} questions each.
                 </p>
+              </div>
+
+              <p className="text-secondary" style={{ marginBottom: 8 }}>
+                Difficulty
+              </p>
+              <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+                {DIFFICULTIES.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    className={`neu-button ${difficulty === d.id ? "neu-button-accent" : ""}`}
+                    style={{ flex: 1, padding: "10px 8px" }}
+                    onClick={() => setDifficulty(d.id)}
+                  >
+                    {d.label}
+                  </button>
+                ))}
               </div>
             </>
           ) : (
@@ -304,7 +351,10 @@ export default function Solo({ theme, setTheme, onExit }) {
   // playing / reveal
   return (
     <div className="app-shell">
-      <div className="neu-badge">Score: {score}</div>
+      <div className="neu-badge">
+        Score: {score}
+        {streak > 1 ? ` · 🔥${streak}` : ""}
+      </div>
       {currentQ && (
         <>
           {stage === "playing" && (
@@ -316,6 +366,7 @@ export default function Solo({ theme, setTheme, onExit }) {
           )}
           <QuestionCard
             question={currentQ}
+            category={game[currentRound].category}
             round={currentRound}
             roundTotal={game.length}
             questionNumber={currentQuestion}

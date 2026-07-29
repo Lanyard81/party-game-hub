@@ -4,12 +4,14 @@ import { supabase } from "../supabaseClient";
 /**
  * Subscribes to a room's row, its players, and its answers via Supabase
  * Realtime. Works for both the host screen and player screens — pass the
- * same roomCode and both will stay in sync.
+ * same roomCode and both will stay in sync. Also exposes a `sendReaction` /
+ * `reactions` pair backed by Realtime broadcast (ephemeral — not stored).
  */
 export function useRoom(roomCode) {
   const [room, setRoom] = useState(null);
   const [players, setPlayers] = useState([]);
   const [answers, setAnswers] = useState([]);
+  const [reactions, setReactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const channelRef = useRef(null);
 
@@ -50,6 +52,13 @@ export function useRoom(roomCode) {
         { event: "*", schema: "public", table: "answers", filter: `room_code=eq.${roomCode}` },
         () => fetchAll()
       )
+      .on("broadcast", { event: "reaction" }, ({ payload }) => {
+        const entry = { id: `${Date.now()}-${Math.random()}`, ...payload };
+        setReactions((r) => [...r, entry]);
+        setTimeout(() => {
+          setReactions((r) => r.filter((x) => x.id !== entry.id));
+        }, 3000);
+      })
       .subscribe();
 
     channelRef.current = channel;
@@ -58,7 +67,15 @@ export function useRoom(roomCode) {
     };
   }, [roomCode, fetchAll]);
 
-  return { room, players, answers, loading, refresh: fetchAll };
+  const sendReaction = useCallback((emoji, name) => {
+    channelRef.current?.send({
+      type: "broadcast",
+      event: "reaction",
+      payload: { emoji, name },
+    });
+  }, []);
+
+  return { room, players, answers, reactions, sendReaction, loading, refresh: fetchAll };
 }
 
 export async function createRoomRow({ code, hostSecret, settings, game }) {
@@ -71,6 +88,15 @@ export async function createRoomRow({ code, hostSecret, settings, game }) {
   return data;
 }
 
+// Looks up whether a room a host previously created still exists and hasn't
+// finished, for the "resume hosting" flow after an accidental refresh.
+export async function getResumableRoom(code) {
+  if (!code) return null;
+  const { data } = await supabase.from("rooms").select("code, status").eq("code", code).single();
+  if (!data || data.status === "finished") return null;
+  return data;
+}
+
 export async function joinRoomAsPlayer({ roomCode, name }) {
   const { data, error } = await supabase
     .from("players")
@@ -79,6 +105,11 @@ export async function joinRoomAsPlayer({ roomCode, name }) {
     .single();
   if (error) throw error;
   return data;
+}
+
+export async function removePlayer(playerId) {
+  const { error } = await supabase.from("players").delete().eq("id", playerId);
+  if (error) throw error;
 }
 
 export async function updateRoom(code, patch) {
@@ -105,24 +136,39 @@ export async function submitAnswer({ roomCode, playerId, roundIndex, questionInd
   if (error) throw error;
 }
 
+const MAX_STREAK_BONUS_LEVELS = 5;
+const STREAK_BONUS_PER_LEVEL = 50;
+
 export async function awardScores({ roomCode, roundIndex, questionIndex, correctIndex, players, answers, questionStartedAt }) {
   const relevant = answers.filter((a) => a.round_index === roundIndex && a.question_index === questionIndex);
   const startMs = new Date(questionStartedAt).getTime();
+  const answeredPlayerIds = new Set(relevant.map((a) => a.player_id));
 
-  const updates = relevant
-    .filter((a) => a.option_index === correctIndex)
-    .map((a) => {
+  const updates = players
+    .map((player) => {
+      const a = relevant.find((r) => r.player_id === player.id);
+      const correct = a && a.option_index === correctIndex;
+
+      if (!correct) {
+        // Wrong or no answer — reset streak, no score change.
+        if (!answeredPlayerIds.has(player.id) && player.streak === 0) return null;
+        return { id: player.id, score: player.score, streak: 0, gained: 0 };
+      }
+
       const answeredMs = new Date(a.answered_at).getTime();
       const elapsed = Math.max(0, (answeredMs - startMs) / 1000); // seconds
-      const bonus = Math.max(0, 1 - elapsed / 15); // full bonus if instant, none by 15s
-      const points = Math.round(500 + 500 * bonus);
-      const player = players.find((p) => p.id === a.player_id);
-      return player ? { id: player.id, score: player.score + points, gained: points } : null;
+      const bonus = Math.max(0, 1 - elapsed / 15); // full speed bonus if instant, none by 15s
+      const speedPoints = Math.round(500 + 500 * bonus);
+      const newStreak = (player.streak || 0) + 1;
+      const streakBonus = Math.min(newStreak - 1, MAX_STREAK_BONUS_LEVELS) * STREAK_BONUS_PER_LEVEL;
+      const points = speedPoints + streakBonus;
+
+      return { id: player.id, score: player.score + points, streak: newStreak, gained: points };
     })
     .filter(Boolean);
 
   await Promise.all(
-    updates.map((u) => supabase.from("players").update({ score: u.score }).eq("id", u.id))
+    updates.map((u) => supabase.from("players").update({ score: u.score, streak: u.streak }).eq("id", u.id))
   );
 
   return updates;
