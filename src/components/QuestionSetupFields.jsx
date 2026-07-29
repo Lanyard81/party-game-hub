@@ -232,15 +232,20 @@ export default function QuestionSetupFields({ setup }) {
         {roundSummary}
       </p>
 
-      <label style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
+      <label style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
         <input
           type="checkbox"
           checked={shuffleQuestionOrder}
           onChange={(e) => setShuffleQuestionOrder(e.target.checked)}
           style={{ width: 18, height: 18 }}
         />
-        Shuffle question order within each round
+        Shuffle questions within each round
       </label>
+      <p className="text-secondary" style={{ marginTop: 0, marginBottom: 20, fontSize: 13 }}>
+        {shuffleQuestionOrder
+          ? "On — replaying the same category picks a different set/order of questions each time."
+          : "Off — the same category will always serve the same questions in the same order."}
+      </p>
     </>
   );
 }

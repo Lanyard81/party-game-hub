@@ -26,7 +26,10 @@ export function useQuestionSetup() {
   const [perRoundCategoryIds, setPerRoundCategoryIds] = useState([]);
   const [questionsPerRound, setQuestionsPerRound] = useState(10);
   const [difficulty, setDifficulty] = useState("any");
-  const [shuffleQuestionOrder, setShuffleQuestionOrder] = useState(false);
+  // Defaults to on so replaying the same category doesn't serve the same
+  // questions in the same order every time — off is there for hosts who
+  // deliberately want a fixed, repeatable order (e.g. a scripted quiz night).
+  const [shuffleQuestionOrder, setShuffleQuestionOrder] = useState(true);
 
   const { questions: customQuestions, errors: customErrors } = useMemo(
     () => parseCustomQuestions(customCsv),

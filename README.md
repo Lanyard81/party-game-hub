@@ -58,7 +58,7 @@ This repo includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) th
 
 ## How a game works
 
-1. Host taps **Host a game**, picks a theme, a room code (or keeps the suggested one), rounds/questions, optionally turns on randomise, taps **Create room**.
+1. Host taps **Host a game**, picks a theme, how categories are chosen (random mix / pick specific ones / one per round), a room code (or keeps the suggested one), rounds/questions, then taps **Create room**. Questions are shuffled within each round by default, so replaying the same category doesn't repeat the same questions in the same order — there's a toggle to turn that off if you want a fixed, repeatable order.
 2. Host screen shows the room code.
 3. Players go to the same URL on their phones, tap **Join a game**, enter the code + their name.
 4. Host taps **Start game** once people have joined.
