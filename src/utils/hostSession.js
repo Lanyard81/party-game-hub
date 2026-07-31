@@ -1,8 +1,8 @@
 const KEY = "party-game-hub-host-session";
 
-export function saveHostSession(code) {
+export function saveHostSession(code, gameType = "trivia") {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ code, savedAt: Date.now() }));
+    localStorage.setItem(KEY, JSON.stringify({ code, gameType, savedAt: Date.now() }));
   } catch {
     // localStorage unavailable — resume just won't be offered next time
   }

@@ -5,6 +5,7 @@ import QuestionCard from "../components/QuestionCard";
 import Scoreboard from "../components/Scoreboard";
 import AnswerRecap from "../components/AnswerRecap";
 import ReactionToasts from "../components/ReactionToasts";
+import BluffPlay from "./BluffPlay";
 
 const REACTION_EMOJIS = ["👍", "❤️", "😂", "🎉", "😮"];
 
@@ -144,6 +145,10 @@ export default function Play({ onExit, initialCode = "" }) {
         <p>Connecting…</p>
       </div>
     );
+  }
+
+  if (room.game_type === "bluff") {
+    return <BluffPlay roomCode={roomCode} player={player} onExit={onExit} />;
   }
 
   if (wasKicked) {

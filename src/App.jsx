@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Home from "./pages/Home";
+import ChooseGame from "./pages/ChooseGame";
 import Host from "./pages/Host";
+import BluffHost from "./pages/BluffHost";
 import Play from "./pages/Play";
 import Solo from "./pages/Solo";
 
@@ -8,7 +10,7 @@ const THEME_KEY = "party-game-hub-theme";
 
 export default function App() {
   const initialCodeFromUrl = useMemo(() => new URLSearchParams(window.location.search).get("code") || "", []);
-  const [screen, setScreen] = useState(initialCodeFromUrl ? "join" : "home"); // home | host | join | solo
+  const [screen, setScreen] = useState(initialCodeFromUrl ? "join" : "home"); // home | chooseGame | host | bluffHost | join | solo
   const [resumeHostCode, setResumeHostCode] = useState(null);
   const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || "playful");
 
@@ -22,8 +24,19 @@ export default function App() {
     setScreen("home");
   };
 
+  if (screen === "chooseGame") {
+    return (
+      <ChooseGame
+        onChoose={(game) => setScreen(game === "bluff" ? "bluffHost" : "host")}
+        onExit={goHome}
+      />
+    );
+  }
   if (screen === "host") {
     return <Host theme={theme} setTheme={setTheme} onExit={goHome} resumeCode={resumeHostCode} />;
+  }
+  if (screen === "bluffHost") {
+    return <BluffHost theme={theme} setTheme={setTheme} onExit={goHome} resumeCode={resumeHostCode} />;
   }
   if (screen === "join") {
     return <Play onExit={goHome} initialCode={initialCodeFromUrl} />;
@@ -33,12 +46,12 @@ export default function App() {
   }
   return (
     <Home
-      onHost={() => setScreen("host")}
+      onHost={() => setScreen("chooseGame")}
       onJoin={() => setScreen("join")}
       onSolo={() => setScreen("solo")}
-      onResumeHost={(code) => {
+      onResumeHost={(code, gameType) => {
         setResumeHostCode(code);
-        setScreen("host");
+        setScreen(gameType === "bluff" ? "bluffHost" : "host");
       }}
     />
   );

@@ -1,10 +1,11 @@
 # Party Game Night Hub
 
-A phone-controller party game hub, built weekend-project style. Host displays the game on a TV/laptop; friends join from their own phones with a room code. First game: **Trivia**.
+A phone-controller party game hub, built weekend-project style. Host displays the game on a TV/laptop; friends join from their own phones with a room code. Two games so far: **Trivia** and **Bluff It**.
 
 ## What's built so far
 
 - Room create/join plumbing (Supabase Realtime) — host and player screens stay in sync live
+- **Bluff It** (a Fibbage-style bluffing game): the host shows a surprising true fact with the answer blanked out, everyone secretly submits a fake answer, then the group votes on which answer (the truth or someone's bluff) they think is real. Score points for finding the truth *and* for fooling others with your bluff. 100+ built-in prompts, 1–10 rounds, reuses the same room/lobby/kick/reactions/QR-join plumbing as Trivia
 - Trivia: 26 categories across 4 packs (1,650 questions total) — Australian (10 general categories plus a dedicated Kylie Minogue category), World/General (8), Extra Topics (Music, Technology, Literature & Language, Animals & Nature), and Pop & Taylor Swift (Pop, Taylor Swift, and RuPaul's Drag Race). Every category from every pack is selectable together, three ways: **Random mix** (a random set across all 26), **Pick categories** (check off exactly which ones you want), or **One per round** (assign a specific category to each round). Plus difficulty (Any/Easy/Medium/Hard), rounds, and questions-per-round at setup
 - The question's category is shown on-screen during play (host and players)
 - Two game modes: **Read it yourself** (players read the question and options on their phone) or **Party mode** (host reads the question and A/B/C/D choices aloud; phones just show four unlabelled buttons until reveal)
@@ -56,14 +57,23 @@ This repo includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) th
 4. In the repo: **Settings → Pages → Source: Deploy from a branch → Branch: `gh-pages`, folder `/ (root)`**. (The workflow creates the `gh-pages` branch the first time it runs — you may need to re-visit this setting after the first push completes.)
 5. Push to `main` (or re-run the workflow manually from the **Actions** tab) and the site builds and deploys automatically. No manual `npm run deploy` needed from here on — every push to `main` redeploys.
 
-## How a game works
+## How a Trivia game works
 
-1. Host taps **Host a game**, picks a theme, how categories are chosen (random mix / pick specific ones / one per round), a room code (or keeps the suggested one), rounds/questions, then taps **Create room**. Questions are shuffled within each round by default, so replaying the same category doesn't repeat the same questions in the same order — there's a toggle to turn that off if you want a fixed, repeatable order.
+1. Host taps **Host a game** → **Trivia**, picks a theme, how categories are chosen (random mix / pick specific ones / one per round), a room code (or keeps the suggested one), rounds/questions, then taps **Create room**. Questions are shuffled within each round by default, so replaying the same category doesn't repeat the same questions in the same order — there's a toggle to turn that off if you want a fixed, repeatable order.
 2. Host screen shows the room code.
 3. Players go to the same URL on their phones, tap **Join a game**, enter the code + their name.
 4. Host taps **Start game** once people have joined.
 5. Each question: players tap an answer on their phone — they can tap a different option to change their mind anytime before it locks. It locks and auto-reveals the instant either the 15-second timer runs out or everyone's answered (whichever comes first); anyone who didn't answer scores 0 for that question. It then auto-advances after 5 seconds (or immediately if the host taps **Next question now**).
 6. After the last question, the final scoreboard shows, and each player also gets a recap of every question with their answer vs. the correct one. The host can also tap **End game** at any point to end it early for everyone.
+
+## How a Bluff It game works
+
+1. Host taps **Host a game** → **Bluff It**, picks a theme, room code, and number of rounds, then taps **Create room**.
+2. Players join the same way as Trivia (room code + name). Bluff It needs at least 2 players to start.
+3. Each round: the host screen shows a fact with a blank (e.g. "Octopuses have ___ hearts."). Players have 45 seconds to type a believable fake answer on their phone — they can change it right up until the round locks.
+4. Once everyone's submitted (or time's up), the real answer and every distinct submitted bluff are shuffled together and shown as options. Players vote for which one they think is real — they can't vote for their own bluff, and can change their vote until the round locks (20 seconds, or once everyone's voted).
+5. Reveal: the true answer is highlighted along with vote counts and who wrote each bluff. Voting for the truth earns 500 points; each vote your bluff fooled earns you 250 points.
+6. After the last round, final scores show. The host can tap **End game** at any point to end it early.
 
 ## Importing your own questions
 
@@ -77,7 +87,7 @@ Easiest way: type them into a spreadsheet (Question / A / B / C / D / Correct co
 
 ## Updating an existing Supabase project
 
-`supabase/schema.sql` picked up a new `streak` column on `players` and a couple of RLS policies (kicking a player needs a delete policy; changing an answer needs an update policy). It's safe to re-run the whole file any time — re-open the SQL editor for your project and paste it in again, it drops and recreates policies and only adds the column if it's missing.
+`supabase/schema.sql` picked up a `game_type` and `bluff_options` column on `rooms`, two new tables (`bluffs`, `votes`) for the Bluff It game, and a few RLS policies along the way. It's safe to re-run the whole file any time — re-open the SQL editor for your project and paste it in again; it only creates what's missing and drops/recreates policies so changes take effect.
 
 ## Known weekend-build limitations (worth knowing, not blocking)
 
@@ -87,4 +97,4 @@ Easiest way: type them into a spreadsheet (Question / A / B / C / D / Correct co
 
 ## Next games to add (per our plan)
 
-Who's Most Likely To, Fibbing/Bluff It, Drawing Telephone, Quiplash-style prompts — all can reuse the same room/player/answer plumbing here, just with a different `game` shape per room and a different question component.
+Who's Most Likely To, Drawing Telephone, Quiplash-style prompts — all can reuse the same room/player plumbing here, just with a different `game` shape per room and a different question component (Bluff It, above, is the first example of this pattern in action).

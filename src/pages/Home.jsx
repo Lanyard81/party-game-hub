@@ -9,7 +9,7 @@ export default function Home({ onHost, onJoin, onSolo, onResumeHost }) {
     const saved = getSavedHostSession();
     if (!saved) return;
     getResumableRoom(saved.code).then((found) => {
-      if (found) setResumable(saved.code);
+      if (found) setResumable({ code: saved.code, gameType: found.game_type || saved.gameType || "trivia" });
       else clearHostSession();
     });
   }, []);
@@ -26,9 +26,9 @@ export default function Home({ onHost, onJoin, onSolo, onResumeHost }) {
           <button
             className="neu-button neu-button-accent"
             style={{ width: "100%", marginBottom: 14 }}
-            onClick={() => onResumeHost(resumable)}
+            onClick={() => onResumeHost(resumable.code, resumable.gameType)}
           >
-            Resume hosting ({resumable})
+            Resume hosting ({resumable.code})
           </button>
         )}
         <button className="neu-button neu-button-accent" style={{ width: "100%", marginBottom: 14 }} onClick={onHost}>

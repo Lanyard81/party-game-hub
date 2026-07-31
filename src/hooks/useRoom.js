@@ -2,29 +2,36 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../supabaseClient";
 
 /**
- * Subscribes to a room's row, its players, and its answers via Supabase
- * Realtime. Works for both the host screen and player screens — pass the
- * same roomCode and both will stay in sync. Also exposes a `sendReaction` /
- * `reactions` pair backed by Realtime broadcast (ephemeral — not stored).
+ * Subscribes to a room's row, its players, and its trivia answers / bluff
+ * submissions / votes via Supabase Realtime. Works for both the host screen
+ * and player screens — pass the same roomCode and both will stay in sync.
+ * Also exposes a `sendReaction` / `reactions` pair backed by Realtime
+ * broadcast (ephemeral — not stored).
  */
 export function useRoom(roomCode) {
   const [room, setRoom] = useState(null);
   const [players, setPlayers] = useState([]);
   const [answers, setAnswers] = useState([]);
+  const [bluffs, setBluffs] = useState([]);
+  const [votes, setVotes] = useState([]);
   const [reactions, setReactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const channelRef = useRef(null);
 
   const fetchAll = useCallback(async () => {
     if (!roomCode) return;
-    const [roomRes, playersRes, answersRes] = await Promise.all([
+    const [roomRes, playersRes, answersRes, bluffsRes, votesRes] = await Promise.all([
       supabase.from("rooms").select("*").eq("code", roomCode).single(),
       supabase.from("players").select("*").eq("room_code", roomCode).order("joined_at"),
       supabase.from("answers").select("*").eq("room_code", roomCode),
+      supabase.from("bluffs").select("*").eq("room_code", roomCode),
+      supabase.from("votes").select("*").eq("room_code", roomCode),
     ]);
     if (roomRes.data) setRoom(roomRes.data);
     if (playersRes.data) setPlayers(playersRes.data);
     if (answersRes.data) setAnswers(answersRes.data);
+    if (bluffsRes.data) setBluffs(bluffsRes.data);
+    if (votesRes.data) setVotes(votesRes.data);
     setLoading(false);
   }, [roomCode]);
 
@@ -52,6 +59,16 @@ export function useRoom(roomCode) {
         { event: "*", schema: "public", table: "answers", filter: `room_code=eq.${roomCode}` },
         () => fetchAll()
       )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "bluffs", filter: `room_code=eq.${roomCode}` },
+        () => fetchAll()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "votes", filter: `room_code=eq.${roomCode}` },
+        () => fetchAll()
+      )
       .on("broadcast", { event: "reaction" }, ({ payload }) => {
         const entry = { id: `${Date.now()}-${Math.random()}`, ...payload };
         setReactions((r) => [...r, entry]);
@@ -75,13 +92,13 @@ export function useRoom(roomCode) {
     });
   }, []);
 
-  return { room, players, answers, reactions, sendReaction, loading, refresh: fetchAll };
+  return { room, players, answers, bluffs, votes, reactions, sendReaction, loading, refresh: fetchAll };
 }
 
-export async function createRoomRow({ code, hostSecret, settings, game }) {
+export async function createRoomRow({ code, hostSecret, settings, game, gameType = "trivia" }) {
   const { data, error } = await supabase
     .from("rooms")
-    .insert({ code, host_secret: hostSecret, settings, game, status: "lobby" })
+    .insert({ code, host_secret: hostSecret, settings, game, game_type: gameType, status: "lobby" })
     .select()
     .single();
   if (error) throw error;
@@ -92,7 +109,7 @@ export async function createRoomRow({ code, hostSecret, settings, game }) {
 // finished, for the "resume hosting" flow after an accidental refresh.
 export async function getResumableRoom(code) {
   if (!code) return null;
-  const { data } = await supabase.from("rooms").select("code, status").eq("code", code).single();
+  const { data } = await supabase.from("rooms").select("code, status, game_type").eq("code", code).single();
   if (!data || data.status === "finished") return null;
   return data;
 }
@@ -170,6 +187,93 @@ export async function awardScores({ roomCode, roundIndex, questionIndex, correct
   await Promise.all(
     updates.map((u) => supabase.from("players").update({ score: u.score, streak: u.streak }).eq("id", u.id))
   );
+
+  return updates;
+}
+
+// --- Bluff It ---
+
+// Upsert so a player can change their submitted bluff before the round locks.
+export async function submitBluff({ roomCode, playerId, roundIndex, text }) {
+  const { error } = await supabase.from("bluffs").upsert(
+    {
+      room_code: roomCode,
+      player_id: playerId,
+      round_index: roundIndex,
+      text,
+      submitted_at: new Date().toISOString(),
+    },
+    { onConflict: "player_id,round_index" }
+  );
+  if (error) throw error;
+}
+
+// Upsert so a player can change their vote before the round locks.
+export async function submitVote({ roomCode, playerId, roundIndex, optionIndex }) {
+  const { error } = await supabase.from("votes").upsert(
+    {
+      room_code: roomCode,
+      player_id: playerId,
+      round_index: roundIndex,
+      option_index: optionIndex,
+      voted_at: new Date().toISOString(),
+    },
+    { onConflict: "player_id,round_index" }
+  );
+  if (error) throw error;
+}
+
+// Builds this round's shuffled option list: the real answer plus every
+// distinct submitted bluff (deduped case-insensitively so an accidental
+// bluff that matches the truth doesn't create a giveaway duplicate option).
+export function buildBluffOptions(trueAnswer, roundBluffs) {
+  const seen = new Set([trueAnswer.trim().toLowerCase()]);
+  const options = [{ text: trueAnswer, isTrue: true, authorId: null }];
+  roundBluffs.forEach((b) => {
+    const norm = b.text.trim().toLowerCase();
+    if (!norm || seen.has(norm)) return;
+    seen.add(norm);
+    options.push({ text: b.text.trim(), isTrue: false, authorId: b.player_id });
+  });
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return options;
+}
+
+const BLUFF_TRUTH_POINTS = 500;
+const FOOL_POINTS_PER_VOTE = 250;
+
+// Scores a Bluff It round: voters who found the truth get points, and
+// authors of bluffs get points for each vote their bluff fooled.
+export async function awardBluffScores({ roundIndex, players, votes, bluffOptions }) {
+  const roundVotes = votes.filter((v) => v.round_index === roundIndex);
+  const gains = {};
+
+  roundVotes.forEach((v) => {
+    const opt = bluffOptions[v.option_index];
+    if (opt?.isTrue) {
+      gains[v.player_id] = (gains[v.player_id] || 0) + BLUFF_TRUTH_POINTS;
+    }
+  });
+
+  bluffOptions.forEach((opt, idx) => {
+    if (opt.isTrue || !opt.authorId) return;
+    const foolCount = roundVotes.filter((v) => v.option_index === idx).length;
+    if (foolCount > 0) {
+      gains[opt.authorId] = (gains[opt.authorId] || 0) + foolCount * FOOL_POINTS_PER_VOTE;
+    }
+  });
+
+  const updates = Object.entries(gains)
+    .map(([playerId, gained]) => {
+      const player = players.find((p) => p.id === playerId);
+      return player ? { id: playerId, score: player.score + gained, gained } : null;
+    })
+    .filter(Boolean);
+
+  await Promise.all(updates.map((u) => supabase.from("players").update({ score: u.score }).eq("id", u.id)));
 
   return updates;
 }
