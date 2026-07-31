@@ -3,6 +3,10 @@ export const THEMES = [
   { id: "sleek", name: "Modern, Clean & Sleek", colors: ["#0F172A", "#14B8A6", "#94A3B8"] },
   { id: "pop", name: "Vibrant Pop", colors: ["#581C87", "#EC4899", "#FACC15"] },
   { id: "smart", name: "Trustworthy & Smart", colors: ["#1E3A8A", "#34D399", "#F87171"] },
+  { id: "sunset", name: "Warm Sunset Energy", colors: ["#9A3412", "#FBBF24", "#FED7AA"] },
+  { id: "forest", name: "Earthy & Calm", colors: ["#14532D", "#A3E635", "#BBF7D0"] },
+  { id: "ocean", name: "Cool Ocean Breeze", colors: ["#075985", "#22D3EE", "#BAE6FD"] },
+  { id: "neon", name: "Retro Neon Night", colors: ["#18181B", "#D946EF", "#A1A1AA"] },
 ];
 
 export default function ThemeSelector({ value, onChange }) {

@@ -10,7 +10,7 @@ A phone-controller party game hub, built weekend-project style. Host displays th
 - The question's category is shown on-screen during play (host and players)
 - Two game modes: **Read it yourself** (players read the question and options on their phone) or **Party mode** (host reads the question and A/B/C/D choices aloud; phones just show four unlabelled buttons until reveal)
 - Live scoring with a speed bonus (faster correct answers score more)
-- 4 neumorphism themes, switchable in Host setup
+- 8 neumorphism colour themes, switchable in Host setup
 - Tap-out scoreboard drawer on the host screen during play, so scores don't clutter the question view
 - Custom questions: paste your own CSV/spreadsheet rows as host instead of the built-in bank
 - Host can set the 4-letter room code instead of a random one
