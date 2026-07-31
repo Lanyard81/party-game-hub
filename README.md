@@ -5,7 +5,7 @@ A phone-controller party game hub, built weekend-project style. Host displays th
 ## What's built so far
 
 - Room create/join plumbing (Supabase Realtime) — host and player screens stay in sync live
-- Trivia: 24 categories across 4 packs (1,350+ questions total) — Australian (10 categories), World/General (8), Extra Topics (Music, Technology, Literature & Language, Animals & Nature), and Pop & Taylor Swift (Pop — 150 questions, Taylor Swift — 100 questions). Every category from every pack is selectable together, three ways: **Random mix** (a random set across all 24), **Pick categories** (check off exactly which ones you want), or **One per round** (assign a specific category to each round). Plus difficulty (Any/Easy/Medium/Hard), rounds, and questions-per-round at setup
+- Trivia: 26 categories across 4 packs (1,650 questions total) — Australian (10 general categories plus a dedicated Kylie Minogue category), World/General (8), Extra Topics (Music, Technology, Literature & Language, Animals & Nature), and Pop & Taylor Swift (Pop, Taylor Swift, and RuPaul's Drag Race). Every category from every pack is selectable together, three ways: **Random mix** (a random set across all 26), **Pick categories** (check off exactly which ones you want), or **One per round** (assign a specific category to each round). Plus difficulty (Any/Easy/Medium/Hard), rounds, and questions-per-round at setup
 - The question's category is shown on-screen during play (host and players)
 - Two game modes: **Read it yourself** (players read the question and options on their phone) or **Party mode** (host reads the question and A/B/C/D choices aloud; phones just show four unlabelled buttons until reveal)
 - Live scoring with a speed bonus (faster correct answers score more)
