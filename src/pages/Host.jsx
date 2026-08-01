@@ -311,18 +311,40 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
     );
   }, [answers, room, hostPlayerId]);
 
-  const handleHostAnswer = async (optionIndex) => {
-    if (!room || !hostPlayerId || room.status !== "playing") return;
+  // Tapping an option only stages a local choice — it isn't sent until the
+  // host presses Submit, so they're free to change their mind first.
+  const [hostPendingIndex, setHostPendingIndex] = useState(null);
+  const [hostSubmitting, setHostSubmitting] = useState(false);
+
+  useEffect(() => {
+    setHostPendingIndex(null);
+  }, [room?.current_round, room?.current_question]);
+
+  const hostDisplayedIndex =
+    hostPendingIndex != null ? hostPendingIndex : myAnswerForCurrent?.option_index ?? null;
+  const hostCanSubmit =
+    hostPendingIndex != null && hostPendingIndex !== myAnswerForCurrent?.option_index && !hostSubmitting;
+
+  const handleHostSelect = (optionIndex) => {
+    if (!room || room.status !== "playing") return;
+    setHostPendingIndex(optionIndex);
+  };
+
+  const handleHostSubmit = async () => {
+    if (!room || !hostPlayerId || room.status !== "playing" || hostPendingIndex == null) return;
+    setHostSubmitting(true);
     try {
       await submitAnswer({
         roomCode,
         playerId: hostPlayerId,
         roundIndex: room.current_round,
         questionIndex: room.current_question,
-        optionIndex,
+        optionIndex: hostPendingIndex,
       });
     } catch (e) {
-      // network hiccup — safe to ignore, host can just tap again
+      // network hiccup — safe to ignore, host can just try again
+    } finally {
+      setHostSubmitting(false);
     }
   };
 
@@ -537,13 +559,33 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
                 roundTotal={room.game.length}
                 questionNumber={room.current_question}
                 questionTotal={room.game[room.current_round].questions.length}
-                selectedIndex={myAnswerForCurrent?.option_index}
+                selectedIndex={hostDisplayedIndex}
                 revealed={room.revealed}
-                onSelect={handleHostAnswer}
+                onSelect={handleHostSelect}
                 disabled={room.status !== "playing"}
               />
-              {myAnswerForCurrent && room.status === "playing" && (
-                <p className="text-secondary">Answer saved — tap a different option to change it.</p>
+              {room.status === "playing" && (
+                <>
+                  <button
+                    className="neu-button neu-button-accent"
+                    style={{ width: "100%" }}
+                    disabled={!hostCanSubmit}
+                    onClick={handleHostSubmit}
+                  >
+                    {hostSubmitting
+                      ? "Submitting…"
+                      : myAnswerForCurrent && hostPendingIndex == null
+                      ? "Answer submitted ✓"
+                      : "Submit answer"}
+                  </button>
+                  <p className="text-secondary">
+                    {hostPendingIndex == null && !myAnswerForCurrent
+                      ? "Pick an answer, then tap Submit."
+                      : hostCanSubmit
+                      ? "Tap Submit to lock in your answer."
+                      : "Answer locked in — tap a different option to change it."}
+                  </p>
+                </>
               )}
               {!myAnswerForCurrent && room.status === "reveal" && (
                 <p className="text-secondary">⏰ Time's up — you didn't answer this one.</p>

@@ -18,6 +18,9 @@ export default function Play({ onExit, initialCode = "" }) {
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState(null);
 
+  const [pendingIndex, setPendingIndex] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+
   const soundPlayedForRef = useRef(null);
   const everSeenSelfRef = useRef(false);
 
@@ -58,18 +61,35 @@ export default function Play({ onExit, initialCode = "" }) {
     );
   }, [answers, room, player]);
 
-  const handleAnswer = async (optionIndex) => {
+  // Tapping an option only stages a local choice — it isn't sent until the
+  // player presses Submit, so they're free to change their mind first.
+  useEffect(() => {
+    setPendingIndex(null);
+  }, [room?.current_round, room?.current_question]);
+
+  const displayedIndex = pendingIndex != null ? pendingIndex : myAnswerForCurrent?.option_index ?? null;
+  const canSubmit = pendingIndex != null && pendingIndex !== myAnswerForCurrent?.option_index && !submitting;
+
+  const handleSelect = (optionIndex) => {
     if (!room || room.status !== "playing") return;
+    setPendingIndex(optionIndex);
+  };
+
+  const handleSubmit = async () => {
+    if (!room || room.status !== "playing" || pendingIndex == null) return;
+    setSubmitting(true);
     try {
       await submitAnswer({
         roomCode,
         playerId: player.id,
         roundIndex: room.current_round,
         questionIndex: room.current_question,
-        optionIndex,
+        optionIndex: pendingIndex,
       });
     } catch (e) {
-      // network hiccup — safe to ignore, player can just tap again
+      // network hiccup — safe to ignore, player can just try again
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -213,15 +233,35 @@ export default function Play({ onExit, initialCode = "" }) {
           roundTotal={room.game.length}
           questionNumber={room.current_question}
           questionTotal={room.game[room.current_round].questions.length}
-          selectedIndex={myAnswerForCurrent?.option_index}
+          selectedIndex={displayedIndex}
           revealed={room.revealed}
-          onSelect={handleAnswer}
+          onSelect={handleSelect}
           disabled={room.status !== "playing"}
           hideText={room.settings?.gameMode === "party"}
         />
       )}
-      {myAnswerForCurrent && room.status === "playing" && (
-        <p className="text-secondary">Answer saved — tap a different option to change it.</p>
+      {room.status === "playing" && (
+        <>
+          <button
+            className="neu-button neu-button-accent"
+            style={{ width: "100%" }}
+            disabled={!canSubmit}
+            onClick={handleSubmit}
+          >
+            {submitting
+              ? "Submitting…"
+              : myAnswerForCurrent && pendingIndex == null
+              ? "Answer submitted ✓"
+              : "Submit answer"}
+          </button>
+          <p className="text-secondary">
+            {pendingIndex == null && !myAnswerForCurrent
+              ? "Pick an answer, then tap Submit."
+              : canSubmit
+              ? "Tap Submit to lock in your answer."
+              : "Answer locked in — tap a different option to change it."}
+          </p>
+        </>
       )}
       {!myAnswerForCurrent && room.status === "reveal" && (
         <p className="text-secondary">⏰ Time's up — you didn't answer this one.</p>
