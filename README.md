@@ -9,6 +9,7 @@ A phone-controller party game hub, built weekend-project style. Host displays th
 - Trivia: 26 categories across 4 packs (1,650 questions total) — Australian (10 general categories plus a dedicated Kylie Minogue category), World/General (8), Extra Topics (Music, Technology, Literature & Language, Animals & Nature), and Pop & Taylor Swift (Pop, Taylor Swift, and RuPaul's Drag Race). Every category from every pack is selectable together, three ways: **Random mix** (a random set across all 26), **Pick categories** (check off exactly which ones you want), or **One per round** (assign a specific category to each round). Plus difficulty (Any/Easy/Medium/Hard), rounds, and questions-per-round at setup
 - The question's category is shown on-screen during play (host and players)
 - Two game modes: **Read it yourself** (players read the question and options on their phone) or **Party mode** (host reads the question and A/B/C/D choices aloud; phones just show four unlabelled buttons until reveal)
+- In Read it yourself mode, the host can opt to play too — a compact answer panel appears right on the host screen, the host's picks and score behave exactly like any other player's
 - Live scoring with a speed bonus (faster correct answers score more)
 - 8 neumorphism colour themes, switchable in Host setup
 - Tap-out scoreboard drawer on the host screen during play, so scores don't clutter the question view

@@ -1,10 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { useRoom, createRoomRow, updateRoom, awardScores, removePlayer, getResumableRoom } from "../hooks/useRoom";
+import {
+  useRoom,
+  createRoomRow,
+  updateRoom,
+  awardScores,
+  removePlayer,
+  getResumableRoom,
+  joinRoomAsPlayer,
+  submitAnswer,
+} from "../hooks/useRoom";
 import { generateRoomCode, generateHostSecret, ALPHABET } from "../utils/roomCode";
 import { useQuestionSetup } from "../hooks/useQuestionSetup";
-import { saveHostSession, clearHostSession } from "../utils/hostSession";
-import { playTick, playDrumroll } from "../utils/sound";
+import { saveHostSession, getSavedHostSession, clearHostSession } from "../utils/hostSession";
+import { playTick, playDrumroll, playCorrect, playWrong } from "../utils/sound";
 import ThemeSelector from "../components/ThemeSelector";
 import QuestionSetupFields from "../components/QuestionSetupFields";
 import Scoreboard from "../components/Scoreboard";
@@ -32,6 +41,13 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
   const [desiredCode, setDesiredCode] = useState(() => generateRoomCode(CODE_LENGTH));
   const [codeError, setCodeError] = useState(null);
   const [gameMode, setGameMode] = useState("read"); // read | party
+  const [hostPlaying, setHostPlaying] = useState(false);
+  const [hostName, setHostName] = useState("Host");
+  const [hostPlayerId, setHostPlayerId] = useState(() => {
+    if (!resumeCode) return null;
+    const saved = getSavedHostSession();
+    return saved?.code === resumeCode ? saved.hostPlayerId || null : null;
+  });
   const [hostSecret] = useState(generateHostSecret());
   const setup = useQuestionSetup();
   const [creating, setCreating] = useState(false);
@@ -43,6 +59,7 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
   const revealTriggeredRef = useRef(false);
   const advancingRef = useRef(false);
   const lastTickRef = useRef(null);
+  const hostSoundPlayedForRef = useRef(null);
 
   const { room, players, answers, reactions } = useRoom(roomCode);
 
@@ -82,6 +99,12 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
       );
       return;
     }
+    const wantsToPlay = gameMode === "read" && hostPlaying;
+    if (wantsToPlay && !hostName.trim()) {
+      setCodeError(null);
+      alert("Enter a name to play under before creating the room.");
+      return;
+    }
     setCodeError(null);
     setCreating(true);
     const game = setup.buildGame();
@@ -99,7 +122,13 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
         },
         game,
       });
-      saveHostSession(code);
+      let joinedPlayerId = null;
+      if (wantsToPlay) {
+        const hostPlayer = await joinRoomAsPlayer({ roomCode: code, name: hostName.trim() });
+        joinedPlayerId = hostPlayer.id;
+        setHostPlayerId(joinedPlayerId);
+      }
+      saveHostSession(code, "trivia", joinedPlayerId);
       setRoomCode(code);
       setStage("live");
     } catch (e) {
@@ -271,6 +300,43 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answeredCount, players.length, room?.status]);
 
+  // If the host opted to play too, they answer right on this screen.
+  const myAnswerForCurrent = useMemo(() => {
+    if (!room || !hostPlayerId) return null;
+    return answers.find(
+      (a) =>
+        a.player_id === hostPlayerId &&
+        a.round_index === room.current_round &&
+        a.question_index === room.current_question
+    );
+  }, [answers, room, hostPlayerId]);
+
+  const handleHostAnswer = async (optionIndex) => {
+    if (!room || !hostPlayerId || room.status !== "playing") return;
+    try {
+      await submitAnswer({
+        roomCode,
+        playerId: hostPlayerId,
+        roundIndex: room.current_round,
+        questionIndex: room.current_question,
+        optionIndex,
+      });
+    } catch (e) {
+      // network hiccup — safe to ignore, host can just tap again
+    }
+  };
+
+  // Correct/wrong chime for the host's own answer, once per question.
+  useEffect(() => {
+    if (!room || !hostPlayerId || room.status !== "reveal" || !currentQuestion) return;
+    const key = `${room.current_round}-${room.current_question}`;
+    if (hostSoundPlayedForRef.current === key) return;
+    hostSoundPlayedForRef.current = key;
+    const correct = myAnswerForCurrent && myAnswerForCurrent.option_index === currentQuestion.correctIndex;
+    if (correct) playCorrect();
+    else playWrong();
+  }, [room?.status, room?.current_round, room?.current_question, hostPlayerId, currentQuestion, myAnswerForCurrent]);
+
   if (stage === "resuming") {
     return (
       <div className="app-shell">
@@ -349,6 +415,30 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
               ? "Players just see A/B/C/D buttons — you read the question and choices aloud from this screen."
               : "Players see the full question and answer text on their own phone."}
           </p>
+
+          {gameMode === "read" && (
+            <>
+              <label style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: hostPlaying ? 12 : 20 }}>
+                <input
+                  type="checkbox"
+                  checked={hostPlaying}
+                  onChange={(e) => setHostPlaying(e.target.checked)}
+                  style={{ width: 18, height: 18 }}
+                />
+                I want to play too
+              </label>
+              {hostPlaying && (
+                <input
+                  className="neu-input"
+                  style={{ marginBottom: 20 }}
+                  placeholder="Your name"
+                  value={hostName}
+                  onChange={(e) => setHostName(e.target.value)}
+                  maxLength={20}
+                />
+              )}
+            </>
+          )}
 
           <button className="neu-button neu-button-accent" style={{ width: "100%" }} onClick={handleCreate} disabled={creating}>
             {creating ? "Creating room…" : "Create room"}
@@ -436,6 +526,30 @@ export default function Host({ theme, setTheme, onExit, resumeCode }) {
             revealed={room.revealed}
             disabled
           />
+          {hostPlayerId && (
+            <div className="container-narrow">
+              <p className="text-secondary" style={{ marginBottom: 8 }}>
+                Your answer
+              </p>
+              <QuestionCard
+                question={currentQuestion}
+                round={room.current_round}
+                roundTotal={room.game.length}
+                questionNumber={room.current_question}
+                questionTotal={room.game[room.current_round].questions.length}
+                selectedIndex={myAnswerForCurrent?.option_index}
+                revealed={room.revealed}
+                onSelect={handleHostAnswer}
+                disabled={room.status !== "playing"}
+              />
+              {myAnswerForCurrent && room.status === "playing" && (
+                <p className="text-secondary">Answer saved — tap a different option to change it.</p>
+              )}
+              {!myAnswerForCurrent && room.status === "reveal" && (
+                <p className="text-secondary">⏰ Time's up — you didn't answer this one.</p>
+              )}
+            </div>
+          )}
         </>
       )}
       <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
