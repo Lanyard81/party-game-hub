@@ -46,7 +46,12 @@ export function useRoom(roomCode) {
         { event: "*", schema: "public", table: "rooms", filter: `code=eq.${roomCode}` },
         (payload) => {
           if (payload.eventType === "DELETE") setRoom(null);
-          else setRoom(payload.new);
+          // Merge rather than replace: Postgres omits unchanged large
+          // (TOASTed) jsonb columns like `game` from the change payload, so
+          // replacing the whole object would wipe it out on every update
+          // that doesn't touch it (e.g. starting the game touches status/
+          // current_round but not game).
+          else setRoom((prev) => (prev ? { ...prev, ...payload.new } : payload.new));
         }
       )
       .on(
